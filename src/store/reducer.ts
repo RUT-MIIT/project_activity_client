@@ -12,6 +12,7 @@ import { studentSlice } from './student/reducer';
 import { controlGroupSlice } from './controlGroup/reducer';
 import { mentorSlice } from './mentor/reducer';
 import { dashboardSlice } from './dashboard/reducer';
+import { workflowSlice } from './workflow/reducer';
 
 export const rootReducer = combineSlices(
 	userSlice,
@@ -26,5 +27,6 @@ export const rootReducer = combineSlices(
 	studentSlice,
 	controlGroupSlice,
 	mentorSlice,
-	dashboardSlice
+	dashboardSlice,
+	workflowSlice
 );

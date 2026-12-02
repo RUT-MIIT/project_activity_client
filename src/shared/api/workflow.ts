@@ -1,5 +1,12 @@
 import type { Snapshot } from '@quickdrawjs/react';
 
+import type {
+	ICreateProjectTaskRequest,
+	IProjectTaskDto,
+	IWorkflowActivityAreaDto,
+	IWorkflowTaskStatusDto,
+} from '../../store/workflow/types';
+
 import { API_URL } from '../config';
 import { request } from './utils';
 
@@ -16,6 +23,40 @@ const getBoardPath = (semesterId?: number | null) => {
 
 	return '/teams/my-team/board/';
 };
+
+export const getWorkflowTaskStatuses = () =>
+	request('/workflow/task-statuses/', {
+		method: 'GET',
+		headers: getAuthHeaders(),
+	}) as Promise<IWorkflowTaskStatusDto[]>;
+
+export const getWorkflowActivityAreas = () =>
+	request('/workflow/activity-areas/', {
+		method: 'GET',
+		headers: getAuthHeaders(),
+	}) as Promise<IWorkflowActivityAreaDto[]>;
+
+export const getTeamSemesterTasks = (teamSemesterId: number) =>
+	request(
+		`/workflow/team-semesters/${teamSemesterId}/tasks/?semester_id=actual`,
+		{
+			method: 'GET',
+			headers: getAuthHeaders(),
+		}
+	) as Promise<IProjectTaskDto[]>;
+
+export const createTeamSemesterTask = (
+	teamSemesterId: number,
+	body: ICreateProjectTaskRequest
+) =>
+	request(
+		`/workflow/team-semesters/${teamSemesterId}/tasks/?semester_id=actual`,
+		{
+			method: 'POST',
+			headers: getAuthHeaders(),
+			body: JSON.stringify(body),
+		}
+	) as Promise<IProjectTaskDto>;
 
 export const getTeamBoard = (semesterId?: number | null) => {
 	return request(getBoardPath(semesterId), {

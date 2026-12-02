@@ -1,0 +1,26 @@
+.iconWrap {
+	display: inline-flex;
+	flex-shrink: 0;
+}
+
+.icon {
+	margin-top: 0;
+	margin-bottom: 0;
+	width: 36px;
+	height: 36px;
+	flex-shrink: 0;
+	display: block;
+	box-sizing: border-box;
+	border-radius: var(--border-radius);
+	background-color: var(--background-purple-color);
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: 20px 20px;
+	user-select: none;
+
+	&_small {
+		width: 28px;
+		height: 28px;
+		background-size: 12px 12px;
+	}
+}

@@ -87,6 +87,7 @@ export const mockTasks: IWorkflowTask[] = [
 		stageId: 1,
 		status: 'done',
 		assigneeIds: [1],
+		activitySphereIds: [3, 6],
 		startAt: '2026-11-03',
 		dueAt: '2026-11-07',
 		comments: [
@@ -105,9 +106,30 @@ export const mockTasks: IWorkflowTask[] = [
 				size: '1,2 МБ',
 				uploadedAt: '07.11.2026',
 				author: 'Соколов Артём',
+				url: 'https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf',
 			},
 		],
-		links: [],
+		links: [
+			{
+				id: 1,
+				label: 'Бриф заказчика',
+				url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+			},
+		],
+		subtasks: [
+			{
+				id: 1,
+				title: 'Выписать цели заказчика',
+				assigneeId: 1,
+				isDone: true,
+			},
+			{
+				id: 2,
+				title: 'Сверить описание с брифом',
+				assigneeId: 2,
+				isDone: true,
+			},
+		],
 		history: [
 			{ id: 1, text: 'Задача создана', createdAt: '03.11.2026' },
 			{ id: 2, text: 'Статус изменён на «Выполнено»', createdAt: '07.11.2026' },
@@ -121,10 +143,25 @@ export const mockTasks: IWorkflowTask[] = [
 		stageId: 1,
 		status: 'done',
 		assigneeIds: [2],
+		activitySphereIds: [3],
 		dueAt: '2026-11-12',
 		comments: [],
 		files: [],
 		links: [],
+		subtasks: [
+			{
+				id: 1,
+				title: 'Сформулировать барьер',
+				assigneeId: 2,
+				isDone: true,
+			},
+			{
+				id: 2,
+				title: 'Собрать список стейкхолдеров',
+				assigneeId: 1,
+				isDone: false,
+			},
+		],
 		history: [{ id: 1, text: 'Задача создана', createdAt: '05.11.2026' }],
 	},
 	{
@@ -135,6 +172,7 @@ export const mockTasks: IWorkflowTask[] = [
 		stageId: 1,
 		status: 'in_progress',
 		assigneeIds: [1, 2],
+		activitySphereIds: [3, 4],
 		startAt: '2026-11-13',
 		dueAt: '2026-11-21',
 		comments: [
@@ -146,8 +184,37 @@ export const mockTasks: IWorkflowTask[] = [
 				createdAt: '14.11.2026',
 			},
 		],
-		files: [],
-		links: [{ id: 1, label: 'Бриф заказчика', url: 'https://example.com' }],
+		files: [
+			{
+				id: 1,
+				name: 'Требования_заказчика.pdf',
+				size: '860 КБ',
+				uploadedAt: '14.11.2026',
+				author: 'Кузнецов Павел',
+				url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+			},
+		],
+		links: [
+			{
+				id: 1,
+				label: 'Таблица дефектов',
+				url: 'https://docs.google.com/spreadsheets',
+			},
+		],
+		subtasks: [
+			{
+				id: 1,
+				title: 'Собрать обязательные требования',
+				assigneeId: 1,
+				isDone: false,
+			},
+			{
+				id: 2,
+				title: 'Уточнить критические дефекты',
+				assigneeId: 2,
+				isDone: false,
+			},
+		],
 		history: [{ id: 1, text: 'Задача создана', createdAt: '13.11.2026' }],
 	},
 	{
@@ -155,12 +222,14 @@ export const mockTasks: IWorkflowTask[] = [
 		title: 'Распределить обязанности между участниками',
 		description: 'Зафиксировать роли на ближайшие две недели работы.',
 		stageId: 1,
-		status: 'todo',
-		assigneeIds: [1],
+		status: 'archived',
+		assigneeIds: [2],
+		activitySphereIds: [4],
 		dueAt: '2026-11-20',
 		comments: [],
 		files: [],
 		links: [],
+		subtasks: [],
 		history: [{ id: 1, text: 'Задача создана', createdAt: '17.11.2026' }],
 	},
 	{
@@ -171,6 +240,7 @@ export const mockTasks: IWorkflowTask[] = [
 		stageId: 2,
 		status: 'in_progress',
 		assigneeIds: [2],
+		activitySphereIds: [3],
 		startAt: '2026-11-17',
 		dueAt: '2026-11-25',
 		comments: [],
@@ -181,9 +251,17 @@ export const mockTasks: IWorkflowTask[] = [
 				size: '340 КБ',
 				uploadedAt: '17.11.2026',
 				author: 'Морозова Анна',
+				url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
 			},
 		],
-		links: [],
+		links: [
+			{
+				id: 1,
+				label: 'Обзор аналогов',
+				url: 'https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf',
+			},
+		],
+		subtasks: [],
 		history: [{ id: 1, text: 'Задача создана', createdAt: '17.11.2026' }],
 	},
 	{
@@ -191,12 +269,14 @@ export const mockTasks: IWorkflowTask[] = [
 		title: 'Рассмотреть варианты концепции решения',
 		description: 'Описать 2–3 сценария сопровождения инспектора на обходе.',
 		stageId: 2,
-		status: 'todo',
+		status: 'planned',
 		assigneeIds: [1, 2],
+		activitySphereIds: [2, 3],
 		dueAt: '2026-11-28',
 		comments: [],
 		files: [],
 		links: [],
+		subtasks: [],
 		history: [{ id: 1, text: 'Задача создана', createdAt: '18.11.2026' }],
 	},
 	{
@@ -204,12 +284,14 @@ export const mockTasks: IWorkflowTask[] = [
 		title: 'Подготовить описание предлагаемого решения',
 		description: 'Собрать выбранную концепцию в короткий документ для наставника.',
 		stageId: 2,
-		status: 'todo',
+		status: 'planned',
 		assigneeIds: [1],
+		activitySphereIds: [6],
 		dueAt: '2026-12-02',
 		comments: [],
 		files: [],
 		links: [],
+		subtasks: [],
 		history: [{ id: 1, text: 'Задача создана', createdAt: '18.11.2026' }],
 	},
 	{
@@ -217,12 +299,14 @@ export const mockTasks: IWorkflowTask[] = [
 		title: 'Набросать структуру прототипа журнала дефектов',
 		description: 'Определить экраны фиксации дефекта, списка и передачи в дистанцию.',
 		stageId: 3,
-		status: 'todo',
+		status: 'planned',
 		assigneeIds: [2],
+		activitySphereIds: [1, 2],
 		dueAt: '2026-12-08',
 		comments: [],
 		files: [],
 		links: [],
+		subtasks: [],
 		history: [{ id: 1, text: 'Задача создана', createdAt: '18.11.2026' }],
 	},
 	{
@@ -230,8 +314,9 @@ export const mockTasks: IWorkflowTask[] = [
 		title: 'Проверить соответствие реализации требованиям',
 		description: 'Сверить прототип с исходными требованиями заказчика.',
 		stageId: 3,
-		status: 'review',
+		status: 'in_progress',
 		assigneeIds: [1, 3],
+		activitySphereIds: [8],
 		dueAt: '2026-12-12',
 		comments: [
 			{
@@ -244,6 +329,7 @@ export const mockTasks: IWorkflowTask[] = [
 		],
 		files: [],
 		links: [],
+		subtasks: [],
 		history: [
 			{ id: 1, text: 'Задача создана', createdAt: '15.11.2026' },
 			{
@@ -258,12 +344,14 @@ export const mockTasks: IWorkflowTask[] = [
 		title: 'Собрать обратную связь от заказчика',
 		description: 'Зафиксировать замечания после консультации 24 ноября.',
 		stageId: 4,
-		status: 'todo',
+		status: 'planned',
 		assigneeIds: [1],
+		activitySphereIds: [6, 7],
 		dueAt: '2026-11-26',
 		comments: [],
 		files: [],
 		links: [],
+		subtasks: [],
 		history: [{ id: 1, text: 'Задача создана', createdAt: '18.11.2026' }],
 	},
 ];
@@ -444,6 +532,7 @@ export const mockFiles = [
 		uploadedAt: '17.11.2026',
 		author: 'Соколов Артём',
 		authorRole: 'leader' as const,
+		url: 'https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf',
 	},
 	{
 		id: 2,
@@ -452,6 +541,7 @@ export const mockFiles = [
 		uploadedAt: '16.11.2026',
 		author: 'Морозова Анна',
 		authorRole: 'member' as const,
+		url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
 	},
 	{
 		id: 3,
@@ -460,5 +550,15 @@ export const mockFiles = [
 		uploadedAt: '15.11.2026',
 		author: 'Кузнецов Павел',
 		authorRole: 'mentor' as const,
+		url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+	},
+];
+
+export const mockRecentLinks = [
+	{
+		id: 1,
+		label: 'Бриф заказчика',
+		url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+		uploadedAt: '14.11.2026',
 	},
 ];

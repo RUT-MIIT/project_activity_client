@@ -8,6 +8,7 @@ import { Section } from '../../../shared/components/Section';
 import { Tabs } from '../../../shared/components/Tabs/ui/tabs';
 
 import { getMyGroupAction } from '../../../store/student/actions';
+import { useWorkflowReference } from '../../../store/workflow/use-workflow-reference';
 import { workflowTabs } from '../lib/helpers';
 
 import { WorkflowOverview } from './workflow-overview';
@@ -21,6 +22,7 @@ import styles from '../styles/workflow.module.scss';
 
 export const Workflow: FC = () => {
 	const dispatch = useDispatch();
+	useWorkflowReference();
 
 	useEffect(() => {
 		dispatch(getMyGroupAction());

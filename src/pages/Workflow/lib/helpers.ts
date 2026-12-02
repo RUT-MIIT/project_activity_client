@@ -40,4 +40,4 @@ export const getMemberRoleName = (role: string) => {
 	}
 };
 
-export { getTaskStatusColor, getTaskStatusText } from './tasks';
+export { getTaskStatusColor } from './tasks';

@@ -2,21 +2,24 @@ import type { FC } from 'react';
 import type {
 	ITaskFormValues,
 	IWorkflowTask,
+	TTaskActivitySphereId,
 	TTaskStageId,
 	TTaskStatus,
 } from '../types/tasks';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+
+import { useSelector } from '../../../store/store';
+import { selectWorkflowTaskStatusOptions } from '../../../store/workflow/selectors';
+import { useWorkflowReference } from '../../../store/workflow/use-workflow-reference';
 
 import { Modal } from '../../../shared/components/Modal/ui/modal';
 import { ProgressBar } from '../../../shared/components/ProgressBar/ui/progress-bar';
-import { ConfirmDelete } from '../../../features/ConfirmDelete/ui/confirm-delete';
 
 import { mockTasks, mockTeamMembers } from '../lib/mock';
 import {
 	createHistoryItem,
 	getOverallTaskProgress,
-	getTaskStatusText,
 	taskStages,
 } from '../lib/tasks';
 
@@ -30,18 +33,28 @@ const emptyForm = (stageId: TTaskStageId): ITaskFormValues => ({
 	title: '',
 	description: '',
 	stageId,
-	status: 'todo',
+	status: 'planned',
+	activitySphereIds: [],
 	assigneeIds: [],
 	startAt: '',
 	dueAt: '',
 });
 
 export const WorkflowTasks: FC = () => {
-	const [tasks, setTasks] = useState(mockTasks);
+	useWorkflowReference();
+
+	const taskStatusOptions = useSelector(selectWorkflowTaskStatusOptions);
+
+	const resolveStatusLabel = useCallback(
+		(status: TTaskStatus) =>
+			taskStatusOptions.find((option) => option.id === status)?.name ?? status,
+		[taskStatusOptions]
+	);
+
+	const [tasks, setTasks] = useState<IWorkflowTask[]>(mockTasks);
+	const members = mockTeamMembers;
 	const [selectedId, setSelectedId] = useState<number | null>(null);
-	const [isEdit, setIsEdit] = useState(false);
 	const [createStageId, setCreateStageId] = useState<TTaskStageId | null>(null);
-	const [deleteId, setDeleteId] = useState<number | null>(null);
 	const [dragId, setDragId] = useState<number | null>(null);
 	const [overStageId, setOverStageId] = useState<TTaskStageId | null>(null);
 
@@ -70,19 +83,28 @@ export const WorkflowTasks: FC = () => {
 				description: values.description,
 				stageId: values.stageId,
 				status: values.status,
+				activitySphereIds: values.activitySphereIds,
 				assigneeIds: values.assigneeIds,
 				startAt: values.startAt || undefined,
 				dueAt: values.dueAt,
 				comments: [],
 				files: [],
 				links: [],
+				subtasks: [],
 				history: [createHistoryItem('Задача создана', 1)],
 			},
 		]);
 		setCreateStageId(null);
 	};
 
-	const handleUpdate = (values: ITaskFormValues) => {
+	const handleSave = (values: {
+		description: string;
+		startAt: string;
+		dueAt: string;
+		assigneeIds: number[];
+		activitySphereIds: TTaskActivitySphereId[];
+		status: TTaskStatus;
+	}) => {
 		if (!selectedId) {
 			return;
 		}
@@ -95,52 +117,38 @@ export const WorkflowTasks: FC = () => {
 
 				let next: IWorkflowTask = {
 					...task,
-					title: values.title,
 					description: values.description,
-					stageId: values.stageId,
-					status: values.status,
-					assigneeIds: values.assigneeIds,
 					startAt: values.startAt || undefined,
 					dueAt: values.dueAt,
+					assigneeIds: values.assigneeIds,
+					activitySphereIds: values.activitySphereIds,
+					status: values.status,
 				};
 
 				if (task.status !== values.status) {
 					next = addHistory(
 						next,
-						`Статус изменён на «${getTaskStatusText(values.status)}»`
+						`Статус изменён на «${resolveStatusLabel(values.status)}»`
 					);
 				}
 
-				if (task.stageId !== values.stageId) {
-					next = addHistory(
-						next,
-						`Задача перенесена на этап ${values.stageId}`
-					);
+				if (
+					task.assigneeIds.join(',') !== values.assigneeIds.join(',')
+				) {
+					next = addHistory(next, 'Изменён список исполнителей');
+				}
+
+				if (
+					task.activitySphereIds.join(',') !==
+					values.activitySphereIds.join(',')
+				) {
+					next = addHistory(next, 'Изменены сферы деятельности');
 				}
 
 				return next;
 			})
 		);
-		setIsEdit(false);
-	};
-
-	const handleStatus = (status: TTaskStatus) => {
-		if (!selectedId) {
-			return;
-		}
-
-		setTasks((prev) =>
-			prev.map((task) => {
-				if (task.id !== selectedId) {
-					return task;
-				}
-
-				return addHistory(
-					{ ...task, status },
-					`Статус изменён на «${getTaskStatusText(status)}»`
-				);
-			})
-		);
+		setSelectedId(null);
 	};
 
 	const handleComment = (text: string) => {
@@ -173,6 +181,148 @@ export const WorkflowTasks: FC = () => {
 					},
 					'Добавлен комментарий'
 				);
+			})
+		);
+	};
+
+	const handleAddLink = (label: string, url: string) => {
+		if (!selectedId) {
+			return;
+		}
+
+		setTasks((prev) =>
+			prev.map((task) => {
+				if (task.id !== selectedId) {
+					return task;
+				}
+
+				const linkId = Math.max(0, ...task.links.map((item) => item.id)) + 1;
+
+				return addHistory(
+					{
+						...task,
+						links: [...task.links, { id: linkId, label, url }],
+					},
+					'Добавлена ссылка'
+				);
+			})
+		);
+	};
+
+	const handleAddFile = (name: string, size: string, url?: string) => {
+		if (!selectedId) {
+			return;
+		}
+
+		setTasks((prev) =>
+			prev.map((task) => {
+				if (task.id !== selectedId) {
+					return task;
+				}
+
+				const fileId = Math.max(0, ...task.files.map((item) => item.id)) + 1;
+
+				return addHistory(
+					{
+						...task,
+						files: [
+							...task.files,
+							{
+								id: fileId,
+								name,
+								size,
+								uploadedAt: createHistoryItem('', 0).createdAt,
+								author: 'Соколов Артём',
+								url,
+							},
+						],
+					},
+					'Прикреплён файл'
+				);
+			})
+		);
+	};
+
+	const handleAddSubtask = (title: string, assigneeId: number | null) => {
+		if (!selectedId) {
+			return;
+		}
+
+		setTasks((prev) =>
+			prev.map((task) => {
+				if (task.id !== selectedId) {
+					return task;
+				}
+
+				const subtaskId =
+					Math.max(0, ...task.subtasks.map((item) => item.id)) + 1;
+
+				return addHistory(
+					{
+						...task,
+						subtasks: [
+							...task.subtasks,
+							{ id: subtaskId, title, assigneeId, isDone: false },
+						],
+					},
+					'Добавлена подзадача'
+				);
+			})
+		);
+	};
+
+	const handleToggleSubtask = (subtaskId: number) => {
+		if (!selectedId) {
+			return;
+		}
+
+		setTasks((prev) =>
+			prev.map((task) => {
+				if (task.id !== selectedId) {
+					return task;
+				}
+
+				const subtask = task.subtasks.find((item) => item.id === subtaskId);
+
+				if (!subtask) {
+					return task;
+				}
+
+				return addHistory(
+					{
+						...task,
+						subtasks: task.subtasks.map((item) =>
+							item.id === subtaskId ? { ...item, isDone: !item.isDone } : item
+						),
+					},
+					subtask.isDone
+						? `Подзадача «${subtask.title}» снята с выполнения`
+						: `Подзадача «${subtask.title}» выполнена`
+				);
+			})
+		);
+	};
+
+	const handleAssignSubtask = (
+		subtaskId: number,
+		assigneeId: number | null
+	) => {
+		if (!selectedId) {
+			return;
+		}
+
+		setTasks((prev) =>
+			prev.map((task) => {
+				if (task.id !== selectedId) {
+					return task;
+				}
+
+				return {
+					...task,
+					subtasks: task.subtasks.map((item) =>
+						item.id === subtaskId ? { ...item, assigneeId } : item
+					),
+				};
 			})
 		);
 	};
@@ -224,11 +374,10 @@ export const WorkflowTasks: FC = () => {
 						key={stage.id}
 						stage={stage}
 						tasks={tasks}
-						members={mockTeamMembers}
+						members={members}
 						isOver={overStageId === stage.id}
 						onOpenTask={(task) => {
 							setSelectedId(task.id);
-							setIsEdit(false);
 						}}
 						onCreate={(stageId) => setCreateStageId(stageId)}
 						onDragStart={setDragId}
@@ -248,7 +397,7 @@ export const WorkflowTasks: FC = () => {
 				{createStageId && (
 					<WorkflowTaskForm
 						initial={emptyForm(createStageId)}
-						members={mockTeamMembers}
+						members={members}
 						submitText='Создать задачу'
 						onSubmit={handleCreate}
 						onCancel={() => setCreateStageId(null)}
@@ -260,51 +409,23 @@ export const WorkflowTasks: FC = () => {
 				isOpen={Boolean(selectedTask)}
 				onClose={() => {
 					setSelectedId(null);
-					setIsEdit(false);
 				}}
 				title={selectedTask?.title}
-				description={isEdit ? 'Редактирование задачи' : 'Карточка задачи'}
 				modalWidth='large'>
-				{selectedTask &&
-					(isEdit ? (
-						<WorkflowTaskForm
-							initial={{
-								title: selectedTask.title,
-								description: selectedTask.description,
-								stageId: selectedTask.stageId,
-								status: selectedTask.status,
-								assigneeIds: selectedTask.assigneeIds,
-								startAt: selectedTask.startAt || '',
-								dueAt: selectedTask.dueAt,
-							}}
-							members={mockTeamMembers}
-							submitText='Сохранить'
-							onSubmit={handleUpdate}
-							onCancel={() => setIsEdit(false)}
-						/>
-					) : (
-						<WorkflowTaskDetail
-							task={selectedTask}
-							members={mockTeamMembers}
-							onChangeStatus={handleStatus}
-							onAddComment={handleComment}
-							onEdit={() => setIsEdit(true)}
-							onDelete={() => setDeleteId(selectedTask.id)}
-						/>
-					))}
+				{selectedTask && (
+					<WorkflowTaskDetail
+						task={selectedTask}
+						members={members}
+						onSave={handleSave}
+						onAddComment={handleComment}
+						onAddLink={handleAddLink}
+						onAddFile={handleAddFile}
+						onAddSubtask={handleAddSubtask}
+						onToggleSubtask={handleToggleSubtask}
+						onAssignSubtask={handleAssignSubtask}
+					/>
+				)}
 			</Modal>
-
-			<ConfirmDelete
-				isOpen={Boolean(deleteId)}
-				onClose={() => setDeleteId(null)}
-				id={deleteId || 0}
-				onSubmit={(id) => {
-					setTasks((prev) => prev.filter((task) => task.id !== id));
-					setDeleteId(null);
-					setSelectedId(null);
-					setIsEdit(false);
-				}}
-			/>
 		</div>
 	);
 };

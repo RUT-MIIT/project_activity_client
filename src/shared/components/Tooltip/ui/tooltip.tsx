@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 
 import styles from '../styles/tooltip.module.scss';
 
-type TTooltipPlacement = 'right' | 'top' | 'bottom' | 'left';
+type TTooltipPlacement = 'right' | 'top' | 'bottom' | 'left' | 'top-start';
 
 interface TooltipProps {
 	content: ReactNode;
@@ -35,6 +35,13 @@ export const Tooltip: FC<TooltipProps> = ({
 					setCoords({
 						top: rect.top + window.scrollY - gap,
 						left: rect.left + window.scrollX + rect.width / 2,
+					});
+					break;
+
+				case 'top-start':
+					setCoords({
+						top: rect.top + window.scrollY - gap,
+						left: rect.left + window.scrollX,
 					});
 					break;
 

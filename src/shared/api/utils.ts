@@ -3,7 +3,13 @@ import { API_URL } from '../config';
 const normalizeErrorToString = (data: any): string => {
 	if (!data) return 'Произошла ошибка';
 
-	if (typeof data === 'string') return data;
+	if (typeof data === 'string') {
+		if (data.includes('<!doctype html>') || data.includes('<h1>Not Found</h1>')) {
+			return 'Ресурс не найден на сервере (404).';
+		}
+
+		return data;
+	}
 
 	if (data.errors && typeof data.errors === 'object') {
 		const text = Object.entries(data.errors)
@@ -23,21 +29,24 @@ const checkResponse = async (res: Response) => {
 		return null;
 	}
 
-	let data: any;
+	const raw = await res.text();
+	let data: any = raw;
 
-	try {
-		data = await res.json();
-	} catch {
-		data = await res.text();
+	if (raw) {
+		try {
+			data = JSON.parse(raw);
+		} catch {
+			data = raw;
+		}
+	} else {
+		data = null;
 	}
 
 	if (res.ok) {
 		return data;
 	}
 
-	const message = normalizeErrorToString(data);
-
-	throw new Error(message);
+	throw new Error(normalizeErrorToString(data));
 };
 
 export const request = (endpoint: string, options: RequestInit) => {

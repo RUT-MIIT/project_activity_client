@@ -55,6 +55,20 @@
   &[type=number] {
     -moz-appearance: textfield;
   }
+
+  &[type='date'],
+  &[type='time'],
+  &[type='datetime-local'] {
+    padding-right: 12px;
+  }
+
+  &[type='date']::-webkit-calendar-picker-indicator,
+  &[type='time']::-webkit-calendar-picker-indicator,
+  &[type='datetime-local']::-webkit-calendar-picker-indicator {
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+  }
 }
 
 .input:-webkit-autofill {

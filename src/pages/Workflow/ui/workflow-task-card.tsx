@@ -3,16 +3,16 @@ import type { ITaskMember, IWorkflowTask } from '../types/tasks';
 
 import { useRef } from 'react';
 
-import { Badge } from '../../../shared/components/Badge/ui/badge';
 import { TeamAvatar } from '../../../shared/components/Avatar/ui/team-avatar';
 
 import {
 	formatTaskDate,
 	getMemberNameParts,
 	getTaskAssignees,
-	getTaskStatusColor,
-	getTaskStatusText,
 } from '../lib/tasks';
+
+import { TaskActivitySphereIcon } from './task-activity-sphere-icon';
+import { TaskStatusBadge } from './task-status-badge';
 
 import styles from '../styles/tasks.module.scss';
 
@@ -31,10 +31,13 @@ export const WorkflowTaskCard: FC<IWorkflowTaskCardProps> = ({
 }) => {
 	const wasDragged = useRef(false);
 	const assignees = getTaskAssignees(task, members);
+	const artifactsCount = task.files.length + task.links.length;
 
 	return (
 		<article
-			className={styles.card}
+			className={`${styles.card} ${
+				task.status === 'archived' ? styles.card_archived : ''
+			}`}
 			draggable
 			onDragStart={(event) => {
 				wasDragged.current = true;
@@ -51,11 +54,23 @@ export const WorkflowTaskCard: FC<IWorkflowTaskCardProps> = ({
 				onOpen(task);
 			}}>
 			<div className={styles.card__top}>
-				<div className={styles.card__badge}>
-					<Badge
-						text={getTaskStatusText(task.status)}
-						color={getTaskStatusColor(task.status)}
-					/>
+				<div className={styles.card__head}>
+					<div className={styles.card__badge}>
+						<TaskStatusBadge status={task.status} />
+					</div>
+					{task.activitySphereIds.length > 0 && (
+						<div className={styles.card__spheres}>
+							{[...task.activitySphereIds]
+								.sort((left, right) => left - right)
+								.map((sphereId) => (
+									<TaskActivitySphereIcon
+										key={sphereId}
+										sphereId={sphereId}
+										size='small'
+									/>
+								))}
+						</div>
+					)}
 				</div>
 				<p className={styles.card__title}>{task.title}</p>
 			</div>
@@ -71,14 +86,15 @@ export const WorkflowTaskCard: FC<IWorkflowTaskCardProps> = ({
 								firstName={firstName}
 								lastName={lastName}
 								memberRole={member.role}
+								size='small'
 							/>
 						);
 					})}
 				</div>
 				<p className={styles.card__meta}>
 					{task.comments.length > 0 ? `${task.comments.length} комм.` : ''}
-					{task.comments.length > 0 && task.files.length > 0 ? ' · ' : ''}
-					{task.files.length > 0 ? `${task.files.length} файл.` : ''}
+					{task.comments.length > 0 && artifactsCount > 0 ? ' · ' : ''}
+					{artifactsCount > 0 ? `${artifactsCount} арт.` : ''}
 				</p>
 			</div>
 		</article>

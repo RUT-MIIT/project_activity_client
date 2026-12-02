@@ -9,6 +9,12 @@ import { mockFiles } from '../lib/mock';
 
 import styles from '../styles/workflow.module.scss';
 
+const openArtifact = (url?: string) => {
+	if (url) {
+		window.open(url, '_blank', 'noopener,noreferrer');
+	}
+};
+
 const getNameParts = (fullName: string) => {
 	const [lastName = '', firstName = ''] = fullName.split(' ');
 
@@ -51,7 +57,12 @@ export const WorkflowMaterials: FC = () => {
 										</p>
 									</div>
 								</div>
-								<Button text='Скачать' color='blue' isBlock />
+								<Button
+									text='Скачать'
+									color='blue'
+									isBlock
+									onClick={() => openArtifact(file.url)}
+								/>
 							</li>
 						);
 					})}

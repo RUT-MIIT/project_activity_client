@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef } from 'react';
 import { Quickdraw, useQuickdrawStore } from '@quickdrawjs/react';
 import '@quickdrawjs/core/quickdraw.css';
 
-import { useSelector } from '../../../store/store';
+import { useDispatch, useSelector } from '../../../store/store';
 import { Notice } from '../../../shared/components/Notice/ui/notice';
-import { putTeamBoard } from '../../../shared/api/board';
+import { putTeamBoardAction } from '../../../store/workflow/actions';
 import { useBoardSync } from '../lib/use-board-sync';
 
 import styles from '../styles/workflow.module.scss';
@@ -14,6 +14,7 @@ import styles from '../styles/workflow.module.scss';
 const SAVE_DELAY_MS = 1000;
 
 export const WorkflowBoard: FC = () => {
+	const dispatch = useDispatch();
 	const { group } = useSelector((state) => state.student);
 	const userId = useSelector((state) => state.user.user?.id);
 	const store = useQuickdrawStore();
@@ -48,7 +49,9 @@ export const WorkflowBoard: FC = () => {
 				hasPendingChangesRef.current = false;
 
 				try {
-					await putTeamBoard(store.getSnapshot());
+					await dispatch(
+						putTeamBoardAction({ snapshot: store.getSnapshot() })
+					).unwrap();
 				} catch {
 					if (!hasPendingChangesRef.current) {
 						hasPendingChangesRef.current = true;
@@ -59,7 +62,7 @@ export const WorkflowBoard: FC = () => {
 		} finally {
 			isSavingRef.current = false;
 		}
-	}, [store]);
+	}, [dispatch, store]);
 
 	const handleBoardChange = useCallback(() => {
 		hasPendingChangesRef.current = true;

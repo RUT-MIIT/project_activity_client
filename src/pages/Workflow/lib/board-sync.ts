@@ -1,7 +1,7 @@
 import type { Diff, Snapshot } from '@quickdrawjs/react';
 import type { BoardChanges } from './board-edits';
 
-import { getBoardWebSocketUrl } from '../../../shared/api/board';
+import { getBoardWebSocketUrl } from '../../../shared/api/workflow';
 
 export type BoardSyncMessage =
 	| {

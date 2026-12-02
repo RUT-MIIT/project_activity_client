@@ -1,0 +1,118 @@
+.page {
+	width: 100%;
+	margin-top: 16px;
+	display: grid;
+	grid-template-columns: minmax(0, 1.35fr) minmax(320px, 400px);
+	gap: 24px;
+	align-items: start;
+}
+
+@media (max-width: 1024px) {
+	.page {
+		grid-template-columns: 1fr;
+	}
+}
+
+.panel {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 16px 20px;
+	border: 1px solid var(--main-grey-light-color);
+	border-radius: var(--border-radius);
+	background: var(--main-white-color);
+}
+
+.previewColumn {
+	position: sticky;
+	top: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+}
+
+.publishField {
+	padding: 4px 0;
+}
+
+.expertiseGrid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+@media (max-width: 640px) {
+	.expertiseGrid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.expertiseCard {
+	position: relative;
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+	width: 100%;
+	margin: 0;
+	padding: 12px 14px;
+	text-align: left;
+	border: 1px solid var(--main-grey-light-color);
+	border-radius: 12px;
+	background: var(--main-white-color);
+	cursor: pointer;
+	transition:
+		border-color 0.15s ease,
+		box-shadow 0.15s ease,
+		background 0.15s ease;
+}
+
+.expertiseCard:hover {
+	border-color: color-mix(in srgb, var(--main-blue-color) 40%, var(--main-grey-light-color));
+	box-shadow: 0 4px 14px rgb(0 0 0 / 6%);
+}
+
+.expertiseCard_selected {
+	border-color: var(--main-blue-color);
+	background: color-mix(in srgb, var(--main-blue-color) 7%, var(--main-white-color));
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--main-blue-color) 35%, transparent);
+}
+
+.expertiseCard__sphereIcon {
+	flex-shrink: 0;
+}
+
+.expertiseCard__body {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.expertiseCard__title {
+	font-size: 13px;
+	line-height: 17px;
+	font-weight: 600;
+	color: var(--main-black-color);
+}
+
+.expertiseCard__description {
+	font-size: 12px;
+	line-height: 16px;
+	color: var(--main-grey-color);
+}
+
+.expertiseCard__check {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	width: 20px;
+	height: 20px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--main-white-color);
+	background: var(--main-blue-color);
+}

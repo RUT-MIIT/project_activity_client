@@ -36,4 +36,16 @@
 		background-repeat: no-repeat;
 		background-size: 20px 20px;
 	}
+
+	&_small {
+		width: 28px;
+		height: 28px;
+		font-size: 9px;
+		line-height: 12px;
+	}
+
+	&_captain#{&}_small,
+	&_mentor#{&}_small {
+		background-size: 12px 12px;
+	}
 }

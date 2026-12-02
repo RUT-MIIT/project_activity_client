@@ -41,7 +41,16 @@ import { getSemestersAction } from '../store/structure/actions';
 import { getAppsAction } from '../store/application/actions';
 import { getMyGroupAction } from '../store/student/actions';
 import { ToastProvider } from '../shared/components/ToastProvider/ui/ToastProvider';
-import { EPAGESROUTES, EMAINROUTES } from '../shared/utils/routes';
+import {
+	EPAGESROUTES,
+	EMAINROUTES,
+	HIDDEN_ROUTES,
+} from '../shared/utils/routes';
+import { InstituteCardImageLab } from '../pages/InstituteCardImageLab/ui/institute-card-image-lab';
+import { EmployeeProjectSupportForm } from '../pages/EmployeeProjectSupport/ui/employee-project-support-form';
+import { canAccessEmployeeProjectSupportForm } from '../pages/EmployeeProjectSupport/lib/access';
+import { ExpertsShowcase } from '../pages/ExpertsShowcase/ui/experts-showcase';
+import { canAccessExpertsShowcase } from '../pages/ExpertsShowcase/lib/access';
 import { EROLES } from '../shared/utils/roles';
 
 import styles from './app.module.scss';
@@ -152,6 +161,36 @@ export const App = () => {
 						</Route>
 						<Route path={`/${EMAINROUTES.SHOWCASE}/*`} element={<Showcase />} />
 						<Route path={`/${EMAINROUTES.WORKFLOW}/*`} element={<Workflow />} />
+						<Route
+							path={`/${HIDDEN_ROUTES.INSTITUTE_CARD_IMAGE_LAB}`}
+							element={
+								user?.role === 'institute_validator' ? (
+									<InstituteCardImageLab />
+								) : (
+									<Navigate to={`/${EMAINROUTES.HOME}`} replace />
+								)
+							}
+						/>
+						<Route
+							path={`/${HIDDEN_ROUTES.EMPLOYEE_PROJECT_SUPPORT}`}
+							element={
+								canAccessEmployeeProjectSupportForm(user?.role) ? (
+									<EmployeeProjectSupportForm />
+								) : (
+									<Navigate to={`/${EMAINROUTES.HOME}`} replace />
+								)
+							}
+						/>
+						<Route
+							path={`/${HIDDEN_ROUTES.EXPERTS_SHOWCASE}`}
+							element={
+								canAccessExpertsShowcase(user?.role) ? (
+									<ExpertsShowcase />
+								) : (
+									<Navigate to={`/${EMAINROUTES.HOME}`} replace />
+								)
+							}
+						/>
 						<Route
 							path={`/${EMAINROUTES.CONTROL}/*`}
 							element={

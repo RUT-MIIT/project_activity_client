@@ -43,33 +43,39 @@ export const taskStages: ITaskStage[] = [
 	},
 ];
 
-export const getTaskStatusText = (status: TTaskStatus) => {
-	switch (status) {
-		case 'todo':
-			return 'К выполнению';
-		case 'in_progress':
-			return 'В работе';
-		case 'review':
-			return 'На проверке';
-		case 'done':
-			return 'Выполнено';
-		default:
-			return status;
-	}
-};
+export const workflowTaskFieldHints = {
+	title:
+		'Кратко назовите задачу так, чтобы сразу было понятно, какой результат ожидается.',
+	description:
+		'Опишите суть работы, критерии готовности и важные детали для команды.',
+	assignees: 'Выберите участников команды, которые будут выполнять задачу.',
+	activitySpheres:
+		'Отметьте одну или несколько сфер, к которым относится работа по задаче.',
+	status:
+		'Укажите состояние задачи: запланирована, в работе, выполнена или в архиве.',
+	startAt:
+		'Дата, когда команда планирует начать работу. Поле необязательное.',
+	dueAt: 'Крайний срок, к которому задача должна быть выполнена.',
+	artifactKind: 'Выберите, чем является артефакт: ссылкой или файлом.',
+	artifactTitle:
+		'Как артефакт будет отображаться в списке для команды.',
+	artifactUrl:
+		'Укажите адрес артефакта. Ссылка должна быть доступна для просмотра команде без дополнительных ограничений.',
+	artifactFile: 'Выберите файл, который команда сможет скачать из карточки задачи.',
+} as const;
 
 export const getTaskStatusColor = (
 	status: TTaskStatus
-): 'grey' | 'yellow' | 'purple' | 'green' => {
+): 'grey' | 'yellow' | 'green' | 'red' => {
 	switch (status) {
-		case 'todo':
+		case 'planned':
 			return 'grey';
 		case 'in_progress':
 			return 'yellow';
-		case 'review':
-			return 'purple';
 		case 'done':
 			return 'green';
+		case 'archived':
+			return 'red';
 		default:
 			return 'grey';
 	}
@@ -137,12 +143,13 @@ export const getStageProgress = (
 	tasks: IWorkflowTask[],
 	stageId: TTaskStageId
 ) => {
-	const list = getStageTasks(tasks, stageId);
+	const list = getStageTasks(tasks, stageId).filter(
+		(task) => task.status !== 'archived'
+	);
 	const total = list.length;
 	const done = list.filter((task) => task.status === 'done').length;
 	const inProgress = list.filter((task) => task.status === 'in_progress').length;
-	const review = list.filter((task) => task.status === 'review').length;
-	const todo = list.filter((task) => task.status === 'todo').length;
+	const planned = list.filter((task) => task.status === 'planned').length;
 	const state: TStageState =
 		total === 0 ? 'not_started' : done === total ? 'completed' : 'in_progress';
 
@@ -150,16 +157,16 @@ export const getStageProgress = (
 		total,
 		done,
 		inProgress,
-		review,
-		todo,
+		planned,
 		percent: total === 0 ? 0 : Math.round((done / total) * 100),
 		state,
 	};
 };
 
 export const getOverallTaskProgress = (tasks: IWorkflowTask[]) => {
-	const total = tasks.length;
-	const done = tasks.filter((task) => task.status === 'done').length;
+	const active = tasks.filter((task) => task.status !== 'archived');
+	const total = active.length;
+	const done = active.filter((task) => task.status === 'done').length;
 
 	return {
 		total,
@@ -192,11 +199,35 @@ export const getMemberProgress = (tasks: IWorkflowTask[], memberId: number) => {
 	return getOverallTaskProgress(getMemberTasks(tasks, memberId));
 };
 
+export interface IMemberUploadedArtifact {
+	taskId: number;
+	taskTitle: string;
+	file: IWorkflowTask['files'][number];
+}
+
+export const getMemberUploadedArtifacts = (
+	tasks: IWorkflowTask[],
+	memberId: number,
+	memberFullName: string
+): IMemberUploadedArtifact[] => {
+	return getMemberTasks(tasks, memberId)
+		.filter((task) => task.status !== 'archived')
+		.flatMap((task) =>
+			task.files
+				.filter((file) => file.author === memberFullName)
+				.map((file) => ({
+					taskId: task.id,
+					taskTitle: task.title,
+					file,
+				}))
+		);
+};
+
 const statusOrder: Record<TTaskStatus, number> = {
 	in_progress: 0,
-	review: 1,
-	todo: 2,
-	done: 3,
+	planned: 1,
+	done: 2,
+	archived: 3,
 };
 
 export const getPreviewTasks = (tasks: IWorkflowTask[], limit = 4) => {

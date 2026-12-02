@@ -1,7 +1,13 @@
 import type { FC, FormEvent } from 'react';
-import type { ITaskFormValues, ITaskMember, TTaskStatus } from '../types/tasks';
+import type { ITaskFormValues, ITaskMember } from '../types/tasks';
 
 import { useState } from 'react';
+
+import { useSelector } from '../../../store/store';
+import {
+	selectWorkflowActivitySphereOptions,
+	selectWorkflowTaskStatusOptions,
+} from '../../../store/workflow/selectors';
 
 import { Form } from '../../../shared/components/Form/ui/form';
 import {
@@ -14,8 +20,6 @@ import { Button } from '../../../shared/components/Button/ui/button';
 import { Select } from '../../../shared/components/Select/ui/select';
 import { MultiSelect } from '../../../shared/components/Select/ui/multi-select';
 
-import { getTaskStatusText, taskStages } from '../lib/tasks';
-
 interface IWorkflowTaskFormProps {
 	initial: ITaskFormValues;
 	members: ITaskMember[];
@@ -23,18 +27,6 @@ interface IWorkflowTaskFormProps {
 	onSubmit: (values: ITaskFormValues) => void;
 	onCancel: () => void;
 }
-
-const statusOptions: { id: TTaskStatus; name: string }[] = [
-	{ id: 'todo', name: getTaskStatusText('todo') },
-	{ id: 'in_progress', name: getTaskStatusText('in_progress') },
-	{ id: 'review', name: getTaskStatusText('review') },
-	{ id: 'done', name: getTaskStatusText('done') },
-];
-
-const stageOptions = taskStages.map((stage) => ({
-	id: stage.id,
-	name: `Этап ${stage.id}. ${stage.shortTitle}`,
-}));
 
 export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 	initial,
@@ -45,7 +37,13 @@ export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 }) => {
 	const [values, setValues] = useState<ITaskFormValues>(initial);
 	const [titleError, setTitleError] = useState('');
+	const [descriptionError, setDescriptionError] = useState('');
+	const [sphereError, setSphereError] = useState('');
 	const [dueError, setDueError] = useState('');
+	const taskActivitySphereOptions = useSelector(
+		selectWorkflowActivitySphereOptions
+	);
+	const taskStatusOptions = useSelector(selectWorkflowTaskStatusOptions);
 	const memberOptions = members.map((member) => ({
 		id: member.id,
 		name: member.fullName,
@@ -55,16 +53,27 @@ export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 		event.preventDefault();
 
 		const nextTitleError = values.title.trim() ? '' : 'Укажите название задачи';
-		const nextDueError = values.dueAt ? '' : 'Укажите плановую дату завершения';
+		const nextDescriptionError = values.description.trim()
+			? ''
+			: 'Укажите описание задачи';
+		const nextSphereError =
+			values.activitySphereIds.length > 0 ? '' : 'Выберите хотя бы одну сферу';
+		const nextDueError = values.dueAt ? '' : 'Укажите дату завершения';
 
 		setTitleError(nextTitleError);
+		setDescriptionError(nextDescriptionError);
+		setSphereError(nextSphereError);
 		setDueError(nextDueError);
 
-		if (nextTitleError || nextDueError) {
+		if (nextTitleError || nextDescriptionError || nextSphereError || nextDueError) {
 			return;
 		}
 
-		onSubmit({ ...values, title: values.title.trim() });
+		onSubmit({
+			...values,
+			title: values.title.trim(),
+			description: values.description.trim(),
+		});
 	};
 
 	return (
@@ -80,7 +89,12 @@ export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 					}
 				/>
 			</FormField>
-			<FormField title='Подробное описание'>
+			<FormField
+				title='Подробное описание'
+				fieldError={{
+					text: descriptionError,
+					isShow: Boolean(descriptionError),
+				}}>
 				<FormTextarea
 					name='description'
 					value={values.description}
@@ -92,25 +106,32 @@ export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 					}
 				/>
 			</FormField>
-			<FormField title='Этап проектной деятельности'>
-				<Select
-					options={stageOptions}
-					currentOption={
-						stageOptions.find((option) => option.id === values.stageId) || null
+			<FormField
+				title='Сфера деятельности'
+				withInfo
+				infoText='Можно выбрать несколько сфер, к которым относится задача.'
+				fieldError={{ text: sphereError, isShow: Boolean(sphereError) }}>
+				<MultiSelect
+					options={taskActivitySphereOptions}
+					selectedOptions={taskActivitySphereOptions.filter((sphere) =>
+						values.activitySphereIds.includes(sphere.id)
+					)}
+					onChange={(selected) =>
+						setValues((prev) => ({
+							...prev,
+							activitySphereIds: selected.map((item) => item.id),
+						}))
 					}
-					onChooseOption={(option) => {
-						if (option) {
-							setValues((prev) => ({ ...prev, stageId: option.id }));
-						}
-					}}
-					withClear={false}
+					placeholder='Выберите сферы'
+					listHeight='240'
 				/>
 			</FormField>
-			<FormField title='Статус выполнения'>
+			<FormField title='Статус'>
 				<Select
-					options={statusOptions}
+					options={taskStatusOptions}
 					currentOption={
-						statusOptions.find((option) => option.id === values.status) || null
+						taskStatusOptions.find((option) => option.id === values.status) ||
+						null
 					}
 					onChooseOption={(option) => {
 						if (option) {
@@ -146,7 +167,7 @@ export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 				/>
 			</FormField>
 			<FormField
-				title='Плановая дата завершения'
+				title='Дата завершения'
 				fieldError={{ text: dueError, isShow: Boolean(dueError) }}>
 				<FormInput
 					type='date'

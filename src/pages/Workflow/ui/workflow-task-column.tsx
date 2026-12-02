@@ -103,8 +103,7 @@ export const WorkflowTaskColumn: FC<IWorkflowTaskColumnProps> = ({
 			<Modal
 				isOpen={isStageOpen}
 				onClose={() => setIsStageOpen(false)}
-				title={`Этап ${stage.id}. ${stage.title}`}
-				description='Описание этапа проекта'>
+				title={`Этап ${stage.id}. ${stage.title}`}>
 				<WorkflowStageModal stage={stage} />
 			</Modal>
 		</section>

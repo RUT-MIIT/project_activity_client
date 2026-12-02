@@ -32,9 +32,9 @@ import {
 	getOverallTaskProgress,
 	getPreviewTasks,
 	getStageProgress,
-	getTaskStatusColor,
-	getTaskStatusText,
 } from '../lib/tasks';
+import { TaskActivitySphereIcon } from './task-activity-sphere-icon';
+import { TaskStatusBadge } from './task-status-badge';
 import { WorkflowEventStatus } from './workflow-event-status';
 import { WorkflowMemberModal } from './workflow-member-modal';
 import { WorkflowMentorModal } from './workflow-mentor-modal';
@@ -42,13 +42,23 @@ import {
 	mockActivity,
 	mockEvents,
 	mockFiles,
+	mockRecentLinks,
 	mockMentorProfile,
 	mockProject,
 	mockTasks,
 	mockTeamMembers,
 } from '../lib/mock';
 
+import linkIcon from '../../../shared/images/icons/link.png';
+
 import styles from '../styles/workflow.module.scss';
+import fileStyles from '../styles/tasks.module.scss';
+
+const openArtifact = (url?: string) => {
+	if (url) {
+		window.open(url, '_blank', 'noopener,noreferrer');
+	}
+};
 
 const openTab = (path: string) => `/${EMAINROUTES.WORKFLOW}/${path}`;
 
@@ -135,10 +145,24 @@ export const WorkflowOverview: FC = () => {
 												до {formatTaskDate(task.dueAt)}
 											</p>
 										</div>
-										<Badge
-											text={getTaskStatusText(task.status)}
-											color={getTaskStatusColor(task.status)}
-										/>
+										<div className={styles.member__taskaside}>
+											<TaskStatusBadge status={task.status} />
+											{task.activitySphereIds.length > 0 && (
+												<div
+													className={styles.member__taskspheres}
+													aria-label='Сферы деятельности'>
+													{[...task.activitySphereIds]
+														.sort((left, right) => left - right)
+														.map((sphereId) => (
+															<TaskActivitySphereIcon
+																key={sphereId}
+																sphereId={sphereId}
+																size='small'
+															/>
+														))}
+												</div>
+											)}
+										</div>
 									</li>
 								))}
 							</ul>
@@ -162,10 +186,24 @@ export const WorkflowOverview: FC = () => {
 													до {formatTaskDate(task.dueAt)}
 												</p>
 											</div>
-											<Badge
-												text={getTaskStatusText(task.status)}
-												color={getTaskStatusColor(task.status)}
-											/>
+											<div className={styles.member__taskaside}>
+												<TaskStatusBadge status={task.status} />
+												{task.activitySphereIds.length > 0 && (
+													<div
+														className={styles.member__taskspheres}
+														aria-label='Сферы деятельности'>
+														{[...task.activitySphereIds]
+															.sort((left, right) => left - right)
+															.map((sphereId) => (
+																<TaskActivitySphereIcon
+																	key={sphereId}
+																	sphereId={sphereId}
+																	size='small'
+																/>
+															))}
+													</div>
+												)}
+											</div>
 										</li>
 									))}
 								</ul>
@@ -233,23 +271,47 @@ export const WorkflowOverview: FC = () => {
 					<Card
 						title='Последние загруженные файлы'
 						subtitle='Материалы, которые команда недавно добавила'>
-						<ul className={styles.templates}>
+						<ul className={fileStyles.files}>
 							{mockFiles.map((file) => {
 								const extension =
 									file.name.split('.').pop()?.toUpperCase() || 'FILE';
 
 								return (
-									<li className={styles.template} key={file.id}>
-										<span className={styles.template__icon}>{extension}</span>
-										<div className={styles.template__main}>
-											<p className={styles.template__name}>{file.name}</p>
-											<p className={styles.template__meta}>
-												{file.size} · {file.uploadedAt}
+									<li className={fileStyles.file} key={`file-${file.id}`}>
+										<span className={fileStyles.file__icon}>{extension}</span>
+										<div className={fileStyles.file__main}>
+											<p className={fileStyles.file__name}>{file.name}</p>
+											<p className={fileStyles.file__meta}>
+												{file.size} · {file.uploadedAt} · {file.author}
 											</p>
 										</div>
+										<Button
+											text='Скачать'
+											color='blue'
+											onClick={() => openArtifact(file.url)}
+										/>
 									</li>
 								);
 							})}
+							{mockRecentLinks.map((link) => (
+								<li className={fileStyles.file} key={`link-${link.id}`}>
+									<span
+										className={`${fileStyles.file__icon} ${fileStyles.file__icon_link}`}>
+										<img src={linkIcon} alt='' />
+									</span>
+									<div className={fileStyles.file__main}>
+										<p className={fileStyles.file__name}>{link.label}</p>
+										<p className={fileStyles.file__meta}>
+											{link.uploadedAt} · {link.url}
+										</p>
+									</div>
+									<Button
+										text='Открыть'
+										color='blue'
+										onClick={() => openArtifact(link.url)}
+									/>
+								</li>
+							))}
 						</ul>
 						<CardControl>
 							<Button
@@ -403,8 +465,8 @@ export const WorkflowOverview: FC = () => {
 			<Modal
 				isOpen={Boolean(selectedMember)}
 				onClose={() => setSelectedMember(null)}
-				title='Задачи участника'
-				description='Назначенные задачи и прогресс выполнения'
+				title='Участник команды'
+				description='Задачи, прогресс, сферы интересов и загруженные артефакты'
 				modalWidth='large'>
 				{selectedMember && (
 					<WorkflowMemberModal member={selectedMember} tasks={mockTasks} />

@@ -1,4 +1,6 @@
-export type TTaskStatus = 'todo' | 'in_progress' | 'review' | 'done';
+export type TTaskStatus = 'planned' | 'in_progress' | 'done' | 'archived';
+
+export type TTaskActivitySphereId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 export type TTaskStageId = 1 | 2 | 3 | 4 | 5;
 
@@ -26,6 +28,7 @@ export interface ITaskFile {
 	size: string;
 	uploadedAt: string;
 	author: string;
+	url?: string;
 }
 
 export interface ITaskLink {
@@ -40,12 +43,26 @@ export interface ITaskHistoryItem {
 	createdAt: string;
 }
 
+export interface ITaskSubtask {
+	id: number;
+	title: string;
+	assigneeId: number | null;
+	isDone: boolean;
+}
+
+export interface ITaskActivitySphere {
+	id: TTaskActivitySphereId;
+	title: string;
+	examples: string;
+}
+
 export interface IWorkflowTask {
 	id: number;
 	title: string;
 	description: string;
 	stageId: TTaskStageId;
 	status: TTaskStatus;
+	activitySphereIds: TTaskActivitySphereId[];
 	assigneeIds: number[];
 	startAt?: string;
 	dueAt: string;
@@ -53,6 +70,7 @@ export interface IWorkflowTask {
 	files: ITaskFile[];
 	links: ITaskLink[];
 	history: ITaskHistoryItem[];
+	subtasks: ITaskSubtask[];
 }
 
 export interface ITaskStage {
@@ -67,6 +85,7 @@ export interface ITaskFormValues {
 	description: string;
 	stageId: TTaskStageId;
 	status: TTaskStatus;
+	activitySphereIds: TTaskActivitySphereId[];
 	assigneeIds: number[];
 	startAt: string;
 	dueAt: string;

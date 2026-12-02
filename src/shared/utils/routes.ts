@@ -27,3 +27,10 @@ export enum EMAINROUTES {
 	CONTROL_GROUP = 'control-group',
 	MY_GROUPS = 'my-groups',
 }
+
+/** Скрытые маршруты: не показываются в меню */
+export const HIDDEN_ROUTES = {
+	INSTITUTE_CARD_IMAGE_LAB: 'internal/institute/card-image-lab',
+	EMPLOYEE_PROJECT_SUPPORT: 'internal/staff/project-support',
+	EXPERTS_SHOWCASE: 'internal/experts/showcase',
+} as const;

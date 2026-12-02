@@ -101,6 +101,8 @@ interface IGroupMemberTeam {
 
 export interface IGroupMyTeam {
 	id: number;
+	/** Запись команды в семестре (TeamSemester), если бэкенд отдаёт отдельно от id команды */
+	team_semester_id?: number;
 	name: string;
 	status: TeamStatus;
 	is_captain: boolean;

@@ -302,10 +302,32 @@
 	flex-direction: column;
 	gap: 16px;
 
+	&__top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+		flex-wrap: wrap;
+		padding: 14px 16px;
+		box-sizing: border-box;
+		border-radius: var(--border-radius);
+		border: 1px solid var(--main-grey-light-color);
+		background-color: var(--inactive-color);
+	}
+
 	&__head {
 		display: flex;
 		align-items: center;
 		gap: 12px;
+		flex-shrink: 0;
+		min-width: 0;
+	}
+
+	&__progress {
+		flex: 1 1 240px;
+		min-width: min(100%, 220px);
+		max-width: 420px;
+		margin-left: auto;
 	}
 
 	&__name {
@@ -320,6 +342,11 @@
 		font-size: 12px;
 		line-height: 16px;
 		color: var(--main-grey-color);
+	}
+
+	&__tabs {
+		width: 100%;
+		overflow-x: auto;
 	}
 
 	&__tasks {
@@ -353,11 +380,37 @@
 		font-weight: 500;
 	}
 
+	&__taskaside {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 8px;
+		flex-shrink: 0;
+	}
+
 	&__taskmeta {
 		margin: 4px 0 0;
 		font-size: 12px;
 		line-height: 16px;
 		color: var(--main-grey-color);
+	}
+
+	&__taskspheres {
+		display: flex;
+		align-items: center;
+		flex-shrink: 0;
+
+		> span {
+			margin-left: -6px;
+			box-sizing: border-box;
+			flex-shrink: 0;
+			border: 2px solid var(--inactive-color);
+			position: relative;
+
+			&:first-child {
+				margin-left: 0;
+			}
+		}
 	}
 }
 
