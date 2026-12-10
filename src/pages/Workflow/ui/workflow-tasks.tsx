@@ -283,6 +283,7 @@ export const WorkflowTasks: FC = () => {
 				/>
 			)}
 
+			<div className={styles.tasksBody}>
 			<div
 				className={`${styles.summary} ${
 					isMentorTasksView ? styles.summary_withoutAside : ''
@@ -411,6 +412,7 @@ export const WorkflowTasks: FC = () => {
 						onDragLeave={() => undefined}
 					/>
 				)}
+			</div>
 			</div>
 				</>
 			)}
