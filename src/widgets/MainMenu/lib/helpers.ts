@@ -79,7 +79,7 @@ export const instituteValidatorLinks = [
 	{
 		name: 'Мероприятия',
 		url: EMAINROUTES.EVENTS,
-		icon: 'control',
+		icon: 'event',
 	},
 ];
 

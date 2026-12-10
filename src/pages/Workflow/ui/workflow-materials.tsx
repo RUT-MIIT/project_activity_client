@@ -98,10 +98,10 @@ export const WorkflowMaterials: FC = () => {
 	return (
 		<div className={styles.page}>
 			<Card
-				title='Материалы проекта'
+				title='Артефакты проекта'
 				subtitle='Файлы и ссылки из задач команды, от новых к старым.'>
 				{error && (
-					<Notice type='error' title='Материалы проекта' text={error} />
+					<Notice type='error' title='Артефакты проекта' text={error} />
 				)}
 				{isInitialLoading ? (
 					<Preloader />
@@ -181,7 +181,7 @@ export const WorkflowMaterials: FC = () => {
 					!error && (
 						<Notice
 							type='info'
-							title='Материалов пока нет'
+							title='Артефактов пока нет'
 							text='Когда команда добавит файлы или ссылки в задачи, они появятся в этом списке.'
 						/>
 					)

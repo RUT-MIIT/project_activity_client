@@ -22,7 +22,7 @@ export const workflowTabs: ITab[] = [
 		path: 'info',
 	},
 	{
-		label: 'Материалы',
+		label: 'Артефакты',
 		path: 'materials',
 	},
 ];

@@ -92,6 +92,17 @@
   }
 }
 
+.optionsSearch {
+	margin: 0;
+	padding: 8px 12px;
+	border-bottom: 1px solid var(--slider-color);
+	box-sizing: border-box;
+
+	.search {
+		width: 100%;
+	}
+}
+
 .list {
   margin: 0;
   padding: 0;

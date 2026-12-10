@@ -1,14 +1,15 @@
 import type { FC } from 'react';
 
-import { Section } from '../../../shared/components/Section';
-import { EventsManagement } from './events-management';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { EMAINROUTES } from '../../../shared/utils/routes';
+
+import { EventsListPage } from './events-list-page';
+import { EventsCreatePage } from './events-create-page';
 
 export const Events: FC = () => (
-	<Section
-		sectionWidth='full'
-		sectionTitle={{ text: 'Мероприятия' }}
-		sectionDescription='Назначение и управление мероприятиями для групп и команд'
-		withHeaderMargin>
-		<EventsManagement />
-	</Section>
+	<Routes>
+		<Route index element={<EventsListPage />} />
+		<Route path='create' element={<EventsCreatePage />} />
+		<Route path='*' element={<Navigate to={`/${EMAINROUTES.EVENTS}`} replace />} />
+	</Routes>
 );

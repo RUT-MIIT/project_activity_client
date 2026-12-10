@@ -224,6 +224,12 @@
 		background-repeat: no-repeat;
 		background-size: contain;
 	}
+	&_type_event {
+		background-image: url('../../../shared/images/icons/new/event-black.png');
+		background-position: center;
+		background-repeat: no-repeat;
+		background-size: contain;
+	}
 }
 
 .link_active {
@@ -286,6 +292,10 @@
 	background-image: url('../../../shared/images/icons/new/workflow-blue.png');
 }
 
+.link_active .icon_type_event {
+	background-image: url('../../../shared/images/icons/new/event-blue.png');
+}
+
 .link:hover .icon__text {
   color: var(--main-blue-color);
 }
@@ -344,6 +354,10 @@
 
 .link:hover .icon_type_workflow {
 	background-image: url('../../../shared/images/icons/new/workflow-blue.png');
+}
+
+.link:hover .icon_type_event {
+	background-image: url('../../../shared/images/icons/new/event-blue.png');
 }
 
 @media (max-width: 1600px) {

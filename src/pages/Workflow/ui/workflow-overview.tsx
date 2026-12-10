@@ -348,13 +348,13 @@ export const WorkflowOverview: FC = () => {
 
 					<Card className={styles.overviewPanel}>
 						<WorkflowOverviewCardHeading
-							title='Последние загруженные файлы'
-							hint='Материалы, которые команда недавно добавила'
+							title='Последние артефакты'
+							hint='Файлы и ссылки, которые команда недавно добавила в задачи'
 						/>
 						{recentArtifactsError && (
 							<Notice
 								type='error'
-								title='Последние материалы'
+								title='Последние артефакты'
 								text={recentArtifactsError}
 							/>
 						)}
@@ -408,14 +408,14 @@ export const WorkflowOverview: FC = () => {
 							!recentArtifactsError && (
 								<Notice
 									type='info'
-									title='Материалов пока нет'
+									title='Артефактов пока нет'
 									text='Когда команда добавит файлы или ссылки в задачи, они появятся здесь.'
 								/>
 							)
 						)}
 						<CardControl>
 							<Button
-								text='Все материалы'
+								text='Все артефакты'
 								color='blue'
 								withIcon={{ type: 'next', color: 'white', position: 'right' }}
 								onClick={() => goToWorkflowTab('materials')}

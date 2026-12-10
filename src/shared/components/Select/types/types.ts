@@ -18,3 +18,7 @@ export interface IMultiSelectProps<T> {
 	placeholder?: string;
 	listHeight?: '120' | '160' | '200' | '240';
 }
+
+export interface IMultiSelectWithSearchProps<T> extends IMultiSelectProps<T> {
+	searchPlaceholder?: string;
+}
