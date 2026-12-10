@@ -119,6 +119,7 @@ const WorkflowTeamScope: FC = () => {
 	return (
 		<Section
 			sectionWidth='full'
+			sectionHeight='page'
 			sectionTitle={{ text: 'Работа с проектом' }}
 			sectionDescription='Пространство команды для работы над выбранным проектом'
 			withHeaderMargin>

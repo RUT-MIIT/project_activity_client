@@ -7,12 +7,17 @@
 
 	display: flex;
 	flex-direction: column;
-	flex: 1 1 auto;
 
 	max-height: calc(100vh - 24px - 40px);
 	min-height: calc(100vh - 24px - 40px);
 
 	overflow: auto;
+}
+
+.section_height_page {
+	height: calc(100vh - 24px - 40px);
+	min-height: 0;
+	overflow: hidden;
 }
 
 .header {
@@ -151,6 +156,11 @@
 		min-height: auto;
 		max-height: none;
 
+		overflow: visible;
+	}
+
+	.section_height_page {
+		height: auto;
 		overflow: visible;
 	}
 

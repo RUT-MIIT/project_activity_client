@@ -10,8 +10,7 @@
 .shell {
 	width: 100%;
 	min-width: 0;
-	flex: 1 1 0;
-	height: 0;
+	flex: 1;
 	min-height: 0;
 	display: flex;
 	flex-direction: column;
@@ -21,8 +20,7 @@
 .content {
 	width: 100%;
 	min-width: 0;
-	flex: 1 1 0;
-	height: 0;
+	flex: 1;
 	min-height: 0;
 	display: flex;
 	flex-direction: column;
@@ -32,12 +30,21 @@
 .contentOutlet {
 	width: 100%;
 	min-width: 0;
-	flex: 1 1 0;
-	height: 0;
+	flex: 1;
 	min-height: 0;
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
+}
+
+@media (max-width: 1000px) {
+	.shell,
+	.content,
+	.contentOutlet {
+		flex: none;
+		height: auto;
+		overflow: visible;
+	}
 }
 
 .page {

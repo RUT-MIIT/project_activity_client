@@ -6,11 +6,15 @@ import styles from '../styles/section.module.scss';
 export const Section: FC<ISectionProps> = ({
 	sectionTitle,
 	sectionDescription,
+	sectionHeight,
 	withHeaderMargin,
 	children,
 }) => {
 	return (
-		<section className={styles.section}>
+		<section
+			className={`${styles.section} ${
+				sectionHeight ? styles[`section_height_${sectionHeight}`] : ''
+			}`}>
 			{sectionTitle && (
 				<div
 					className={`${styles.header} ${
