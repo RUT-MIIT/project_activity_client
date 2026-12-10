@@ -19,8 +19,30 @@ const normalizeErrorToString = (data: any): string => {
 		if (text) return text;
 	}
 
+	if (typeof data === 'object') {
+		const fieldMessages = Object.entries(data)
+			.filter(
+				([key]) =>
+					key !== 'message' && key !== 'error' && key !== 'detail' && key !== 'code'
+			)
+			.map(([, message]) => {
+				if (Array.isArray(message)) {
+					return message
+						.filter((item) => typeof item === 'string')
+						.join(' ');
+				}
+
+				return typeof message === 'string' ? message : '';
+			})
+			.filter(Boolean);
+
+		if (fieldMessages.length > 0) {
+			return fieldMessages.join(' ');
+		}
+	}
+
 	return (
-		data.message || data.error || JSON.stringify(data) || 'Произошла ошибка'
+		data.message || data.error || data.detail || JSON.stringify(data) || 'Произошла ошибка'
 	);
 };
 

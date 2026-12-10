@@ -1,8 +1,13 @@
-export type TTaskStatus = 'planned' | 'in_progress' | 'done' | 'archived';
+export type TTaskStatus =
+	| 'planned'
+	| 'in_progress'
+	| 'on_review'
+	| 'done'
+	| 'archived';
 
 export type TTaskActivitySphereId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
-export type TTaskStageId = 1 | 2 | 3 | 4 | 5;
+export type TTaskStageId = number;
 
 export type TTaskMemberRole = 'leader' | 'member' | 'mentor';
 
@@ -17,14 +22,20 @@ export interface ITaskMember {
 export interface ITaskComment {
 	id: number;
 	author: string;
+	authorId?: number;
 	authorRole: TTaskMemberRole;
 	text: string;
 	createdAt: string;
+	updatedAt?: string;
+	isEdited?: boolean;
+	canEdit?: boolean;
+	canDelete?: boolean;
 }
 
 export interface ITaskFile {
 	id: number;
 	name: string;
+	originalName?: string;
 	size: string;
 	uploadedAt: string;
 	author: string;
@@ -39,8 +50,18 @@ export interface ITaskLink {
 
 export interface ITaskHistoryItem {
 	id: number;
-	text: string;
+	kind:
+		| 'created'
+		| 'updated'
+		| 'comment_added'
+		| 'artifact_added'
+		| 'subtask_created'
+		| 'subtask_updated'
+		| 'subtask_deleted';
 	createdAt: string;
+	actorName: string;
+	headline: string;
+	details: string[];
 }
 
 export interface ITaskSubtask {
@@ -48,6 +69,13 @@ export interface ITaskSubtask {
 	title: string;
 	assigneeId: number | null;
 	isDone: boolean;
+	canEdit?: boolean;
+	canToggleCompleted?: boolean;
+	canDelete?: boolean;
+	authorName?: string;
+	createdAt?: string;
+	completedByName?: string;
+	completedAt?: string;
 }
 
 export interface ITaskActivitySphere {
@@ -61,11 +89,19 @@ export interface IWorkflowTask {
 	title: string;
 	description: string;
 	stageId: TTaskStageId;
+	stageTitle?: string;
+	createdById?: number | null;
 	status: TTaskStatus;
 	activitySphereIds: TTaskActivitySphereId[];
 	assigneeIds: number[];
 	startAt?: string;
-	dueAt: string;
+	dueAt?: string;
+	isRequired?: boolean;
+	commentsCount?: number;
+	artifactsCount?: number;
+	subtasksCount?: number;
+	completedSubtasksCount?: number;
+	descriptionLoaded?: boolean;
 	comments: ITaskComment[];
 	files: ITaskFile[];
 	links: ITaskLink[];
@@ -78,6 +114,7 @@ export interface ITaskStage {
 	title: string;
 	shortTitle: string;
 	description: string;
+	position?: number;
 }
 
 export interface ITaskFormValues {

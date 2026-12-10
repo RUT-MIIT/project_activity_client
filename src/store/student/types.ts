@@ -107,7 +107,7 @@ export interface IGroupMyTeam {
 	status: TeamStatus;
 	is_captain: boolean;
 	has_project: boolean;
-	project: { id: number; title: string } | null;
+	project: { id: number; title: string; image_url?: string | null } | null;
 	members: ITeamMember[];
 }
 

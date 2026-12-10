@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { useDispatch, useSelector } from '../../../store/store';
 import { useToast } from '../../../shared/components/ToastProvider/ui/ToastProvider';
@@ -17,11 +18,13 @@ import {
 } from '../../../store/mentor/actions';
 import { getTeamStatusColor, getTeamStatusText } from '../../Team/lib/helpers';
 import { getErrorMessage } from '../../../shared/lib/getErrorMessage';
+import { buildWorkflowTabPath } from '../../Workflow/lib/routes';
 
 import styles from '../styles/my-group-teams.module.scss';
 
 export const MyGroupTeams: FC = () => {
 	const dispatch = useDispatch();
+	const navigate = useNavigate();
 	const { currentGroup, currentTeam } = useSelector((state) => state.mentor);
 	const { showToast } = useToast();
 
@@ -66,6 +69,10 @@ export const MyGroupTeams: FC = () => {
 		setSelectedTeamId(null);
 	};
 
+	const handleOpenWorkflow = (teamSemesterId: number) => {
+		navigate(buildWorkflowTabPath(teamSemesterId, 'overview'));
+	};
+
 	if (currentGroup.teams.length === 0) {
 		return (
 			<Text
@@ -99,12 +106,27 @@ export const MyGroupTeams: FC = () => {
 						</div>
 
 						<CardControl withMarginAuto>
-							<Button
-								type='button'
-								text='Управление'
-								color='blue'
-								onClick={() => handleOpenTeam(team.id)}
-							/>
+							<div className={styles.actions}>
+								{team.status === 'assembled' && (
+									<Button
+										type='button'
+										text='Перейти'
+										color='blue'
+										withIcon={{
+											type: 'next',
+											color: 'white',
+											position: 'right',
+										}}
+										onClick={() => handleOpenWorkflow(team.id)}
+									/>
+								)}
+								<Button
+									type='button'
+									text='Управление'
+									color='cancel'
+									onClick={() => handleOpenTeam(team.id)}
+								/>
+							</div>
 						</CardControl>
 					</Card>
 				))}

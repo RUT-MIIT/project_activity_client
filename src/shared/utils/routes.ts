@@ -17,6 +17,7 @@ export enum EMAINROUTES {
 	COORDINATION = 'coordination',
 	STRUCTURE = 'structure',
 	TRACK = 'track',
+	EVENTS = 'events',
 	STATS = 'stats',
 	DASHBOARD = 'dashboard',
 	CONTROL = 'control',

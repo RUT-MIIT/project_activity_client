@@ -7,6 +7,7 @@ import '@quickdrawjs/core/quickdraw.css';
 import { useDispatch, useSelector } from '../../../store/store';
 import { Notice } from '../../../shared/components/Notice/ui/notice';
 import { putTeamBoardAction } from '../../../store/workflow/actions';
+import { resolveWorkflowBoardTeamId } from '../lib/board-team-id';
 import { useBoardSync } from '../lib/use-board-sync';
 
 import styles from '../styles/workflow.module.scss';
@@ -16,6 +17,9 @@ const SAVE_DELAY_MS = 1000;
 export const WorkflowBoard: FC = () => {
 	const dispatch = useDispatch();
 	const { group } = useSelector((state) => state.student);
+	const workflowTeamSemesterId = useSelector(
+		(state) => state.workflow.teamSemesterId
+	);
 	const userId = useSelector((state) => state.user.user?.id);
 	const store = useQuickdrawStore();
 	const saveTimerRef = useRef<number | null>(null);
@@ -23,15 +27,18 @@ export const WorkflowBoard: FC = () => {
 	const isSavingRef = useRef(false);
 	const canSaveRef = useRef(false);
 
-	const team = group?.my_team ?? null;
-	const teamId = team?.id ?? null;
+	const boardTeamId = resolveWorkflowBoardTeamId(
+		workflowTeamSemesterId,
+		group
+	);
 	const { isSynced, serverPersists, saveFailed } = useBoardSync(
 		store,
-		teamId,
+		boardTeamId,
 		userId
 	);
 
-	canSaveRef.current = teamId !== null && isSynced && !serverPersists;
+	canSaveRef.current =
+		boardTeamId !== null && isSynced && !serverPersists;
 
 	const savePendingChanges = useCallback(async () => {
 		if (isSavingRef.current) {
@@ -50,7 +57,10 @@ export const WorkflowBoard: FC = () => {
 
 				try {
 					await dispatch(
-						putTeamBoardAction({ snapshot: store.getSnapshot() })
+						putTeamBoardAction({
+							snapshot: store.getSnapshot(),
+							semesterId: boardTeamId,
+						})
 					).unwrap();
 				} catch {
 					if (!hasPendingChangesRef.current) {
@@ -62,7 +72,7 @@ export const WorkflowBoard: FC = () => {
 		} finally {
 			isSavingRef.current = false;
 		}
-	}, [dispatch, store]);
+	}, [boardTeamId, dispatch, store]);
 
 	const handleBoardChange = useCallback(() => {
 		hasPendingChangesRef.current = true;
@@ -111,11 +121,11 @@ export const WorkflowBoard: FC = () => {
 					/>
 				)}
 
-				{!team && (
+				{boardTeamId === null && (
 					<Notice
 						type='info'
 						title='Общая доска пока локальная'
-						text='Сначала сформируйте команду. Пока доска доступна только в этой вкладке и не сохраняется.'
+						text='Не удалось определить команду. Откройте workflow команды из раздела «Моя команда» или «Мои группы», чтобы доска синхронизировалась с сервером.'
 					/>
 				)}
 

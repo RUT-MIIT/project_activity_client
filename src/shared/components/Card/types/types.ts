@@ -5,6 +5,7 @@ export interface ICardProps {
 	subtitle?: string;
 	withHeightStretch?: boolean;
 	width?: 'default' | 'content' | 'full';
+	className?: string;
 	children?: ReactNode;
 }
 

@@ -1,7 +1,7 @@
 import type { FC, FormEvent } from 'react';
 import type { ITaskFormValues, ITaskMember } from '../types/tasks';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { useSelector } from '../../../store/store';
 import {
@@ -20,10 +20,17 @@ import { Button } from '../../../shared/components/Button/ui/button';
 import { Select } from '../../../shared/components/Select/ui/select';
 import { MultiSelect } from '../../../shared/components/Select/ui/multi-select';
 
+import { filterTaskStatusOptionsForCreate } from '../lib/task-permissions';
+import {
+	hasWorkflowTaskFieldErrors,
+	validateWorkflowTaskFields,
+} from '../lib/task-form-validation';
+
 interface IWorkflowTaskFormProps {
 	initial: ITaskFormValues;
 	members: ITaskMember[];
 	submitText: string;
+	isSubmitting?: boolean;
 	onSubmit: (values: ITaskFormValues) => void;
 	onCancel: () => void;
 }
@@ -32,6 +39,7 @@ export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 	initial,
 	members,
 	submitText,
+	isSubmitting = false,
 	onSubmit,
 	onCancel,
 }) => {
@@ -40,10 +48,15 @@ export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 	const [descriptionError, setDescriptionError] = useState('');
 	const [sphereError, setSphereError] = useState('');
 	const [dueError, setDueError] = useState('');
+	const [assigneeError, setAssigneeError] = useState('');
 	const taskActivitySphereOptions = useSelector(
 		selectWorkflowActivitySphereOptions
 	);
 	const taskStatusOptions = useSelector(selectWorkflowTaskStatusOptions);
+	const createStatusOptions = useMemo(
+		() => filterTaskStatusOptionsForCreate(taskStatusOptions),
+		[taskStatusOptions]
+	);
 	const memberOptions = members.map((member) => ({
 		id: member.id,
 		name: member.fullName,
@@ -52,20 +65,23 @@ export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 
-		const nextTitleError = values.title.trim() ? '' : 'Укажите название задачи';
-		const nextDescriptionError = values.description.trim()
-			? ''
-			: 'Укажите описание задачи';
-		const nextSphereError =
-			values.activitySphereIds.length > 0 ? '' : 'Выберите хотя бы одну сферу';
-		const nextDueError = values.dueAt ? '' : 'Укажите дату завершения';
+		const fieldErrors = validateWorkflowTaskFields({
+			title: values.title,
+			description: values.description,
+			dueAt: values.dueAt,
+			startAt: values.startAt,
+			activitySphereIds: values.activitySphereIds,
+			assigneeIds: values.assigneeIds,
+			status: values.status,
+		});
 
-		setTitleError(nextTitleError);
-		setDescriptionError(nextDescriptionError);
-		setSphereError(nextSphereError);
-		setDueError(nextDueError);
+		setTitleError(fieldErrors.title);
+		setDescriptionError(fieldErrors.description);
+		setSphereError(fieldErrors.sphere);
+		setDueError(fieldErrors.dueAt);
+		setAssigneeError(fieldErrors.assignee);
 
-		if (nextTitleError || nextDescriptionError || nextSphereError || nextDueError) {
+		if (hasWorkflowTaskFieldErrors(fieldErrors) || isSubmitting) {
 			return;
 		}
 
@@ -79,7 +95,7 @@ export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 	return (
 		<Form name='workflow-task-form' onSubmit={handleSubmit}>
 			<FormField
-				title='Название задачи'
+				title='Название задачи*'
 				fieldError={{ text: titleError, isShow: Boolean(titleError) }}>
 				<FormInput
 					name='title'
@@ -90,7 +106,7 @@ export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 				/>
 			</FormField>
 			<FormField
-				title='Подробное описание'
+				title='Подробное описание*'
 				fieldError={{
 					text: descriptionError,
 					isShow: Boolean(descriptionError),
@@ -107,7 +123,7 @@ export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 				/>
 			</FormField>
 			<FormField
-				title='Сфера деятельности'
+				title='Сфера деятельности*'
 				withInfo
 				infoText='Можно выбрать несколько сфер, к которым относится задача.'
 				fieldError={{ text: sphereError, isShow: Boolean(sphereError) }}>
@@ -128,9 +144,9 @@ export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 			</FormField>
 			<FormField title='Статус'>
 				<Select
-					options={taskStatusOptions}
+					options={createStatusOptions}
 					currentOption={
-						taskStatusOptions.find((option) => option.id === values.status) ||
+						createStatusOptions.find((option) => option.id === values.status) ||
 						null
 					}
 					onChooseOption={(option) => {
@@ -141,7 +157,9 @@ export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 					withClear={false}
 				/>
 			</FormField>
-			<FormField title='Исполнители'>
+			<FormField
+				title='Исполнители'
+				fieldError={{ text: assigneeError, isShow: Boolean(assigneeError) }}>
 				<MultiSelect
 					options={memberOptions}
 					selectedOptions={memberOptions.filter((member) =>
@@ -167,7 +185,7 @@ export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 				/>
 			</FormField>
 			<FormField
-				title='Дата завершения'
+				title='Дата завершения*'
 				fieldError={{ text: dueError, isShow: Boolean(dueError) }}>
 				<FormInput
 					type='date'
@@ -179,8 +197,18 @@ export const WorkflowTaskForm: FC<IWorkflowTaskFormProps> = ({
 				/>
 			</FormField>
 			<FormButtons withMargin>
-				<Button text='Отмена' color='cancel' onClick={onCancel} />
-				<Button type='submit' text={submitText} color='blue' />
+				<Button
+					text='Отмена'
+					color='cancel'
+					onClick={onCancel}
+					isBlock={isSubmitting}
+				/>
+				<Button
+					type='submit'
+					text={isSubmitting ? 'Создание…' : submitText}
+					color='blue'
+					isBlock={isSubmitting}
+				/>
 			</FormButtons>
 		</Form>
 	);

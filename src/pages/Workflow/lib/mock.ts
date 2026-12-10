@@ -1,5 +1,27 @@
 import type { IWorkflowEvent } from '../types/events';
-import type { ITaskMember, IWorkflowTask } from '../types/tasks';
+import type { ITaskHistoryItem, ITaskMember, IWorkflowTask } from '../types/tasks';
+
+const historyCreated = (id: number, createdAt: string): ITaskHistoryItem => ({
+	id,
+	kind: 'created',
+	createdAt,
+	actorName: 'Соколов Артём',
+	headline: 'Карточка создана',
+	details: [],
+});
+
+const historyUpdated = (
+	id: number,
+	createdAt: string,
+	detail: string
+): ITaskHistoryItem => ({
+	id,
+	kind: 'updated',
+	createdAt,
+	actorName: 'Соколов Артём',
+	headline: 'Карточка изменена',
+	details: [detail],
+});
 
 export const mockProject = {
 	title: 'Обходчик',
@@ -131,8 +153,8 @@ export const mockTasks: IWorkflowTask[] = [
 			},
 		],
 		history: [
-			{ id: 1, text: 'Задача создана', createdAt: '03.11.2026' },
-			{ id: 2, text: 'Статус изменён на «Выполнено»', createdAt: '07.11.2026' },
+			historyCreated(1, '03.11.2026'),
+			historyUpdated(2, '07.11.2026', 'Статус: В работе → Выполнено'),
 		],
 	},
 	{
@@ -162,7 +184,7 @@ export const mockTasks: IWorkflowTask[] = [
 				isDone: false,
 			},
 		],
-		history: [{ id: 1, text: 'Задача создана', createdAt: '05.11.2026' }],
+		history: [historyCreated(1, '05.11.2026')],
 	},
 	{
 		id: 3,
@@ -215,14 +237,14 @@ export const mockTasks: IWorkflowTask[] = [
 				isDone: false,
 			},
 		],
-		history: [{ id: 1, text: 'Задача создана', createdAt: '13.11.2026' }],
+		history: [historyCreated(1, '13.11.2026')],
 	},
 	{
 		id: 4,
 		title: 'Распределить обязанности между участниками',
 		description: 'Зафиксировать роли на ближайшие две недели работы.',
 		stageId: 1,
-		status: 'archived',
+		status: 'on_review',
 		assigneeIds: [2],
 		activitySphereIds: [4],
 		dueAt: '2026-11-20',
@@ -230,7 +252,7 @@ export const mockTasks: IWorkflowTask[] = [
 		files: [],
 		links: [],
 		subtasks: [],
-		history: [{ id: 1, text: 'Задача создана', createdAt: '17.11.2026' }],
+		history: [historyCreated(1, '17.11.2026')],
 	},
 	{
 		id: 5,
@@ -262,7 +284,7 @@ export const mockTasks: IWorkflowTask[] = [
 			},
 		],
 		subtasks: [],
-		history: [{ id: 1, text: 'Задача создана', createdAt: '17.11.2026' }],
+		history: [historyCreated(1, '17.11.2026')],
 	},
 	{
 		id: 6,
@@ -277,7 +299,7 @@ export const mockTasks: IWorkflowTask[] = [
 		files: [],
 		links: [],
 		subtasks: [],
-		history: [{ id: 1, text: 'Задача создана', createdAt: '18.11.2026' }],
+		history: [historyCreated(1, '18.11.2026')],
 	},
 	{
 		id: 7,
@@ -292,7 +314,7 @@ export const mockTasks: IWorkflowTask[] = [
 		files: [],
 		links: [],
 		subtasks: [],
-		history: [{ id: 1, text: 'Задача создана', createdAt: '18.11.2026' }],
+		history: [historyCreated(1, '18.11.2026')],
 	},
 	{
 		id: 8,
@@ -307,7 +329,7 @@ export const mockTasks: IWorkflowTask[] = [
 		files: [],
 		links: [],
 		subtasks: [],
-		history: [{ id: 1, text: 'Задача создана', createdAt: '18.11.2026' }],
+		history: [historyCreated(1, '18.11.2026')],
 	},
 	{
 		id: 9,
@@ -331,12 +353,8 @@ export const mockTasks: IWorkflowTask[] = [
 		links: [],
 		subtasks: [],
 		history: [
-			{ id: 1, text: 'Задача создана', createdAt: '15.11.2026' },
-			{
-				id: 2,
-				text: 'Статус изменён на «На проверке»',
-				createdAt: '18.11.2026',
-			},
+			historyCreated(1, '15.11.2026'),
+			historyUpdated(2, '18.11.2026', 'Статус: В работе → На проверке'),
 		],
 	},
 	{
@@ -352,7 +370,7 @@ export const mockTasks: IWorkflowTask[] = [
 		files: [],
 		links: [],
 		subtasks: [],
-		history: [{ id: 1, text: 'Задача создана', createdAt: '18.11.2026' }],
+		history: [historyCreated(1, '18.11.2026')],
 	},
 ];
 

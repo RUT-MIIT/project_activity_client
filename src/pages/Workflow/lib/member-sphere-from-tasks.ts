@@ -18,7 +18,6 @@ export const buildMemberSphereInvolvement = (
 	});
 
 	memberTasks
-		.filter((task) => task.status !== 'archived')
 		.forEach((task) => {
 			task.activitySphereIds.forEach((sphereId) => {
 				if (taskCounts[sphereId] !== undefined) {

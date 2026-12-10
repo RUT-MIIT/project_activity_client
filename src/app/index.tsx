@@ -32,6 +32,7 @@ import { Team } from '../pages/Team/ui/team';
 import { TeamLobby } from '../pages/Team/ui/team-lobby';
 import { Showcase } from '../pages/Showcase/ui/showcase';
 import { Workflow } from '../pages/Workflow/ui/workflow';
+import { Events } from '../pages/Events/ui/events';
 import { MainLayout } from '../shared/components/Layout/MainLayout/ui/main-layout';
 import { Privacy } from '../pages/Privacy/ui/privacy';
 import { Preloader } from '../shared/components/Preloader/ui/preloader';
@@ -145,6 +146,7 @@ export const App = () => {
 							element={<Dashboard />}
 						/>
 						<Route path={`/${EMAINROUTES.TRACK}/*`} element={<Track />} />
+						<Route path={`/${EMAINROUTES.EVENTS}/*`} element={<Events />} />
 						<Route path={`/${EMAINROUTES.GROUP}/*`} element={<Group />} />
 						<Route
 							path={`/${EMAINROUTES.MY_GROUPS}/*`}

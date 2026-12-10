@@ -39,30 +39,32 @@ export const WorkflowEventTimeline: FC<IWorkflowEventTimelineProps> = ({
 	}
 
 	return (
-		<ol className={styles.timeline}>
-			{items.map((event) => {
-				const key = toDateKey(new Date(event.startAt));
+		<div className={styles.timelineScroll}>
+			<ol className={styles.timeline}>
+				{items.map((event) => {
+					const key = toDateKey(new Date(event.startAt));
 
-				return (
-					<li className={styles.timeline__item} key={event.id}>
-						<p className={styles.timeline__date}>{formatDayTitle(key)}</p>
-						<div className={styles.timeline__axis}>
-							<span
-								className={`${styles.timeline__point} ${
-									styles[
-										`timeline__point_color_${getEventTypeColor(event.type)}`
-									]
-								}`}
+					return (
+						<li className={styles.timeline__item} key={event.id}>
+							<p className={styles.timeline__date}>{formatDayTitle(key)}</p>
+							<div className={styles.timeline__axis}>
+								<span
+									className={`${styles.timeline__point} ${
+										styles[
+											`timeline__point_color_${getEventTypeColor(event.type)}`
+										]
+									}`}
+								/>
+							</div>
+							<WorkflowEventRow
+								event={event}
+								isHighlighted={getEventDayKeys(event).includes(selectedDate)}
+								onOpen={onOpenEvent}
 							/>
-						</div>
-						<WorkflowEventRow
-							event={event}
-							isHighlighted={getEventDayKeys(event).includes(selectedDate)}
-							onOpen={onOpenEvent}
-						/>
-					</li>
-				);
-			})}
-		</ol>
+						</li>
+					);
+				})}
+			</ol>
+		</div>
 	);
 };

@@ -10,6 +10,8 @@ import { Preloader } from '../../../shared/components/Preloader/ui/preloader';
 import { Text } from '../../../shared/components/Typography';
 
 import { getMyGroupDetailAction } from '../../../store/mentor/actions';
+import { EROLES } from '../../../shared/utils/roles';
+import { Notice } from '../../../shared/components/Notice/ui/notice';
 
 import { MyGroupHeader } from './my-group-header';
 import { MyGroupStudents } from './my-group-students';
@@ -19,18 +21,34 @@ import { MyGroupShowcase } from './my-group-showcase';
 export const MyGroupDetail: FC = () => {
 	const { groupId } = useParams<{ groupId: string }>();
 	const dispatch = useDispatch();
+	const userRole = useSelector((state) => state.user.user?.role);
 
 	const { currentGroup, isLoadingGroupDetail } = useSelector(
 		(state) => state.mentor
 	);
 
 	useEffect(() => {
-		if (!groupId) {
+		if (userRole === EROLES.STUDENT || !groupId) {
 			return;
 		}
 
 		dispatch(getMyGroupDetailAction(Number(groupId)));
-	}, [dispatch, groupId]);
+	}, [dispatch, groupId, userRole]);
+
+	if (userRole === EROLES.STUDENT) {
+		return (
+			<Section
+				sectionWidth='full'
+				sectionTitle={{ text: 'Мои группы' }}
+				sectionDescription='Группы, в которых вы являетесь наставником'>
+				<Notice
+					type='info'
+					title='Раздел недоступен'
+					text='«Мои группы» предназначен для наставников и ответственных от института.'
+				/>
+			</Section>
+		);
+	}
 
 	if (isLoadingGroupDetail) {
 		return <Preloader />;

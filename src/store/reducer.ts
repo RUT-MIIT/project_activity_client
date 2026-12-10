@@ -13,6 +13,7 @@ import { controlGroupSlice } from './controlGroup/reducer';
 import { mentorSlice } from './mentor/reducer';
 import { dashboardSlice } from './dashboard/reducer';
 import { workflowSlice } from './workflow/reducer';
+import { workflowEventsSlice } from './workflow-events/reducer';
 
 export const rootReducer = combineSlices(
 	userSlice,
@@ -28,5 +29,6 @@ export const rootReducer = combineSlices(
 	controlGroupSlice,
 	mentorSlice,
 	dashboardSlice,
-	workflowSlice
+	workflowSlice,
+	workflowEventsSlice
 );

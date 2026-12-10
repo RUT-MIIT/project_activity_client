@@ -13,17 +13,40 @@ import { Badge } from '../../../shared/components/Badge/ui/badge';
 import { Notice } from '../../../shared/components/Notice/ui/notice';
 
 import { getMyGroupsAction } from '../../../store/mentor/actions';
+import { EROLES } from '../../../shared/utils/roles';
 
 import styles from '../styles/my-groups.module.scss';
 
 export const MyGroups: FC = () => {
 	const dispatch = useDispatch();
 	const navigate = useNavigate();
+	const userRole = useSelector((state) => state.user.user?.role);
 	const { groups, isLoadingGroups } = useSelector((state) => state.mentor);
 
 	useEffect(() => {
+		if (userRole === EROLES.STUDENT) {
+			return;
+		}
+
 		dispatch(getMyGroupsAction());
-	}, [dispatch]);
+	}, [dispatch, userRole]);
+
+	if (userRole === EROLES.STUDENT) {
+		return (
+			<Section
+				sectionWidth='full'
+				sectionTitle={{ text: 'Мои группы' }}
+				sectionDescription='Группы, в которых вы являетесь наставником'>
+				<div className={styles.notice}>
+					<Notice
+						type='info'
+						title='Раздел недоступен'
+						text='«Мои группы» предназначен для наставников и ответственных от института. Если вы студент, используйте разделы «Моя команда» и «Учебная группа».'
+					/>
+				</div>
+			</Section>
+		);
+	}
 
 	const handleShowGroup = (groupId: number) => {
 		navigate(`/my-groups/${groupId}`);

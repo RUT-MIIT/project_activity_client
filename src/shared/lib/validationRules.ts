@@ -113,3 +113,14 @@ export const minValue = (
 	validate: (currentValue: string) => Number(currentValue) >= value,
 	errorMessage,
 });
+
+export const httpUrl = (
+	errorMessage = 'Ссылка должна начинаться с http:// или https://'
+) => ({
+	validate: (value: string) => {
+		const trimmed = value.trim();
+
+		return trimmed.length > 0 && /^https?:\/\//i.test(trimmed);
+	},
+	errorMessage,
+});

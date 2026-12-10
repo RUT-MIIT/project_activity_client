@@ -76,6 +76,11 @@ export const instituteValidatorLinks = [
 		url: EMAINROUTES.TRACK,
 		icon: 'control',
 	},
+	{
+		name: 'Мероприятия',
+		url: EMAINROUTES.EVENTS,
+		icon: 'control',
+	},
 ];
 
 export const cpdsLinks = [

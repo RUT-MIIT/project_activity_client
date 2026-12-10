@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import type { TEventsView } from '../types/events';
+import type { IWorkflowEvent } from '../types/events';
 
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -8,7 +9,6 @@ import { Card } from '../../../shared/components/Card/ui';
 import { Modal } from '../../../shared/components/Modal/ui/modal';
 import { ViewSwitcher } from '../../../shared/components/ViewSwitcher/ui/view-switcher';
 
-import { mockEvents } from '../lib/mock';
 import {
 	eventViewOptions,
 	groupEventsByDay,
@@ -24,6 +24,9 @@ import pageStyles from '../styles/workflow.module.scss';
 import styles from '../styles/events.module.scss';
 
 const STORAGE_KEY = 'workflowEventsView';
+
+/** Пока нет GET .../team-semesters/{id}/events/ — без демо-данных */
+const teamEvents: IWorkflowEvent[] = [];
 
 const getStoredView = (): TEventsView => {
 	const saved = localStorage.getItem(STORAGE_KEY);
@@ -46,9 +49,9 @@ export const WorkflowEvents: FC = () => {
 	});
 	const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
 
-	const eventsByDay = useMemo(() => groupEventsByDay(mockEvents), []);
+	const eventsByDay = useMemo(() => groupEventsByDay(teamEvents), []);
 	const selectedEvent =
-		mockEvents.find((event) => event.id === selectedEventId) || null;
+		teamEvents.find((event) => event.id === selectedEventId) || null;
 
 	const handleSelectDate = (key: string) => {
 		const date = parseDateKey(key);
@@ -84,7 +87,7 @@ export const WorkflowEvents: FC = () => {
 		<div className={pageStyles.page}>
 			<Card
 				title='Календарь мероприятий'
-				subtitle='События команды, контрольные точки и оценочные процедуры. Данные пока демонстрационные.'>
+				subtitle='События команды, контрольные точки и оценочные процедуры.'>
 				<div className={styles.toolbar}>
 					{view === 'timeline' && (
 						<p className={styles.toolbar__title}>Все мероприятия команды</p>
@@ -113,7 +116,7 @@ export const WorkflowEvents: FC = () => {
 
 				{view === 'timeline' && (
 					<WorkflowEventTimeline
-						events={mockEvents}
+						events={teamEvents}
 						selectedDate={selectedDate}
 						onOpenEvent={(event) => setSelectedEventId(event.id)}
 					/>
