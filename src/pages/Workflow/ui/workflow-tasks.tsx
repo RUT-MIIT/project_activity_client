@@ -374,7 +374,7 @@ export const WorkflowTasks: FC = () => {
 				)}
 			</div>
 
-			<div className={styles.board}>
+			<div className={styles.taskBoard}>
 				{stages.map((stage) => (
 					<WorkflowTaskColumn
 						key={stage.id}

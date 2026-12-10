@@ -133,40 +133,42 @@ const WorkflowTeamScope: FC = () => {
 					text={WORKFLOW_TEAM_NOT_ENROLLED_NOTICE_TEXT}
 				/>
 			) : (
-				<>
+				<div className={styles.shell}>
 					<div className={styles.header}>
 						<Tabs tabs={tabs} />
 					</div>
 
 					<div className={styles.content}>
-						<Routes>
-							<Route path='overview' element={<WorkflowOverview />} />
-							<Route path='info' element={<WorkflowProjectInfo />} />
-							<Route path='tasks' element={<WorkflowTasks />} />
-							<Route path='board' element={<WorkflowBoard />} />
-							<Route path='events' element={<WorkflowEvents />} />
-							<Route path='materials' element={<WorkflowMaterials />} />
-							<Route
-								path=''
-								element={
-									<Navigate
-										to={WORKFLOW_DEFAULT_TAB}
-										replace
-									/>
-								}
-							/>
-							<Route
-								path='*'
-								element={
-									<Navigate
-										to={WORKFLOW_DEFAULT_TAB}
-										replace
-									/>
-								}
-							/>
-						</Routes>
+						<div className={styles.contentOutlet}>
+							<Routes>
+								<Route path='overview' element={<WorkflowOverview />} />
+								<Route path='info' element={<WorkflowProjectInfo />} />
+								<Route path='tasks' element={<WorkflowTasks />} />
+								<Route path='board' element={<WorkflowBoard />} />
+								<Route path='events' element={<WorkflowEvents />} />
+								<Route path='materials' element={<WorkflowMaterials />} />
+								<Route
+									path=''
+									element={
+										<Navigate
+											to={WORKFLOW_DEFAULT_TAB}
+											replace
+										/>
+									}
+								/>
+								<Route
+									path='*'
+									element={
+										<Navigate
+											to={WORKFLOW_DEFAULT_TAB}
+											replace
+										/>
+									}
+								/>
+							</Routes>
+						</div>
 					</div>
-				</>
+				</div>
 			)}
 		</Section>
 	);
