@@ -4,7 +4,6 @@ import type {
 	IProjectTaskDashboardStageProgressDto,
 } from '../../../store/workflow/types';
 
-import { Button } from '../../../shared/components/Button/ui/button';
 import { getPercent } from '../../../shared/components/ProgressBar/lib/helpers';
 import { ProgressBar } from '../../../shared/components/ProgressBar/ui/progress-bar';
 import { Notice } from '../../../shared/components/Notice/ui/notice';
@@ -26,7 +25,6 @@ type WorkflowOverviewHeroProps = {
 	teamProgress: IProjectTaskDashboardProgressDto;
 	myTasksProgress: WorkflowOverviewMyTasksProgress;
 	showMyProgress?: boolean;
-	onOpenProjectInfo: () => void;
 };
 
 const getStageShortTitle = (title: string) => {
@@ -53,7 +51,6 @@ export const WorkflowOverviewHero: FC<WorkflowOverviewHeroProps> = ({
 	teamProgress,
 	myTasksProgress,
 	showMyProgress = true,
-	onOpenProjectInfo,
 }) => {
 	const hasStages = stagesProgress.length > 0;
 	const myProgressPercent = getPercent(
@@ -81,12 +78,6 @@ export const WorkflowOverviewHero: FC<WorkflowOverviewHeroProps> = ({
 						<p className={styles.hero__meta}>{projectCompany}</p>
 					)}
 				</div>
-				<Button
-					text='Подробнее о проекте'
-					color='blue'
-					withIcon={{ type: 'next', color: 'white', position: 'right' }}
-					onClick={onOpenProjectInfo}
-				/>
 			</div>
 
 			<div className={styles.hero__metrics}>

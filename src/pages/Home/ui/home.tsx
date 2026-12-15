@@ -1,9 +1,18 @@
 import type { FC } from 'react';
+import type {
+	IMentorTeamDto,
+	IStudentWorkflowSummaryDto,
+} from '../../../shared/api/workflow';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from '../../../store/store';
 
+import {
+	getMentorTeams,
+	getStudentWorkflowSummary,
+} from '../../../shared/api/workflow';
+import { getTeamSemesterProject } from '../../../shared/api/teams';
 import { Preloader } from '../../../shared/components/Preloader/ui/preloader';
 import { Button } from '../../../shared/components/Button/ui/button';
 import { HomePerson } from './home-person';
@@ -11,6 +20,8 @@ import { HomeStats } from './home-stats';
 import { HomePlan } from './home-plan';
 import { HomeProject } from './home-project';
 import { HomeTeam } from './home-team';
+import { HomeMentorTeams } from './home-mentor-teams';
+import { HomeStudentWorkflow } from './home-student-workflow';
 
 import { getUser } from '../../../store/user/reducer';
 import { getMyDivisionStatsAction } from '../../../store/structure/actions';
@@ -18,17 +29,24 @@ import { getMyGroupAction } from '../../../store/student/actions';
 
 import { EMAINROUTES } from '../../../shared/utils/routes';
 import { EROLES } from '../../../shared/utils/roles';
+import { buildWorkflowTabPath } from '../../Workflow/lib/routes';
 
 import styles from '../styles/home.module.scss';
 
 export const Home: FC = () => {
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
-	const { currentSemester, isLoadingStats } = useSelector(
+	const { currentSemester, isLoadingSemesters } = useSelector(
 		(state) => state.structure
 	);
-	const { isLoadingGroup } = useSelector((state) => state.student);
 	const user = useSelector(getUser);
+	const group = useSelector((state) => state.student.group);
+	const isStudent = user?.role === EROLES.STUDENT;
+	const [mentorTeams, setMentorTeams] = useState<IMentorTeamDto[]>([]);
+	const [studentSummary, setStudentSummary] =
+		useState<IStudentWorkflowSummaryDto | null>(null);
+	const [projectCompany, setProjectCompany] = useState('');
+	const [contentReady, setContentReady] = useState(false);
 
 	const openMyGroups = () => {
 		navigate(`/${EMAINROUTES.MY_GROUPS}`, {
@@ -42,23 +60,117 @@ export const Home: FC = () => {
 		});
 	};
 
-	useEffect(() => {
-		if (user?.role) {
-			if (currentSemester && user.role !== EROLES.STUDENT) {
-				dispatch(getMyDivisionStatsAction(currentSemester.id));
-			}
-			if (user.role === EROLES.STUDENT) {
-				dispatch(getMyGroupAction());
-			}
-		}
-	}, [dispatch, user, currentSemester]);
+	const openMyTeam = () => {
+		navigate(`/${EMAINROUTES.TEAM}`, {
+			replace: true,
+		});
+	};
 
-	if (isLoadingStats || isLoadingGroup) {
-		<Preloader />;
+	const openTeamWorkflow = (teamSemesterId: number) => {
+		navigate(buildWorkflowTabPath(teamSemesterId, 'overview'));
+	};
+
+	useEffect(() => {
+		if (!user?.role || (!isStudent && isLoadingSemesters)) {
+			return;
+		}
+
+		let cancelled = false;
+		setContentReady(false);
+
+		const load = async () => {
+			if (isStudent) {
+				await Promise.all([
+					dispatch(getMyGroupAction()),
+					getStudentWorkflowSummary()
+						.then(async (summary) => {
+							if (cancelled) {
+								return;
+							}
+
+							setStudentSummary(summary);
+
+							if (!summary.team?.has_project || !summary.team.id) {
+								setProjectCompany('');
+								return;
+							}
+
+							try {
+								const project = await getTeamSemesterProject(summary.team.id);
+								if (!cancelled) {
+									setProjectCompany(project.company?.trim() || '');
+								}
+							} catch {
+								if (!cancelled) {
+									setProjectCompany('');
+								}
+							}
+						})
+						.catch(() => {
+							if (!cancelled) {
+								setStudentSummary(null);
+								setProjectCompany('');
+							}
+						}),
+				]);
+			} else {
+				const jobs: Promise<unknown>[] = [
+					getMentorTeams()
+						.then((list) => {
+							if (!cancelled) {
+								setMentorTeams(list);
+							}
+						})
+						.catch(() => {
+							if (!cancelled) {
+								setMentorTeams([]);
+							}
+						}),
+				];
+
+				if (currentSemester) {
+					jobs.push(dispatch(getMyDivisionStatsAction(currentSemester.id)));
+				}
+
+				await Promise.all(jobs);
+			}
+
+			if (!cancelled) {
+				setContentReady(true);
+			}
+		};
+
+		void load();
+
+		return () => {
+			cancelled = true;
+		};
+	}, [currentSemester, dispatch, isLoadingSemesters, isStudent, user?.role]);
+
+	if (!user) {
+		return null;
+	}
+
+	const summaryTeam = studentSummary?.team ?? null;
+	const myTeam = group?.my_team ?? null;
+	const hasTeam = Boolean(summaryTeam || myTeam);
+	const hasProject = Boolean(
+		(summaryTeam?.has_project && summaryTeam.project) ||
+			(myTeam?.has_project && myTeam.project)
+	);
+	const teamSemesterId =
+		summaryTeam?.id ?? myTeam?.team_semester_id ?? myTeam?.id ?? null;
+	const showStudentWorkflow = hasProject;
+
+	if (!contentReady) {
+		return (
+			<div className={styles.loader}>
+				<Preloader />
+			</div>
+		);
 	}
 
 	return (
-		user && (
 			<div className={styles.home}>
 				<div className={styles.header}>
 					<div className={styles.header__info}>
@@ -70,12 +182,29 @@ export const Home: FC = () => {
 						</p>
 					</div>
 					{user.role === EROLES.STUDENT ? (
-						<Button
-							text='Витрина проектов'
-							color='white'
-							withIcon={{ type: 'showcase', position: 'left', color: 'blue' }}
-							onClick={openShowCase}
-						/>
+						!hasTeam ? (
+							<Button
+								text='Моя команда'
+								color='white'
+								onClick={openMyTeam}
+							/>
+						) : !hasProject ? (
+							<Button
+								text='Витрина проектов'
+								color='white'
+								onClick={openShowCase}
+							/>
+						) : (
+							<Button
+								text='Работа в команде'
+								color='white'
+								onClick={() => {
+									if (teamSemesterId) {
+										openTeamWorkflow(teamSemesterId);
+									}
+								}}
+							/>
+						)
 					) : (
 						<Button text='Мои группы' color='white' onClick={openMyGroups} />
 					)}
@@ -83,15 +212,25 @@ export const Home: FC = () => {
 				<div className={styles.container}>
 					<div
 						className={
-							user.role === EROLES.STUDENT ? styles.row_student : styles.row
+							isStudent ? styles.row_student : styles.row
 						}>
 						<HomePerson />
 
-						{user.role === EROLES.STUDENT ? (
-							<div className={styles.studentColumn}>
-								<HomeProject />
-								<HomeTeam />
-							</div>
+						{isStudent ? (
+							showStudentWorkflow && studentSummary ? (
+								<div className={styles.studentColumn}>
+									<HomeStudentWorkflow
+										summary={studentSummary}
+										projectCompany={projectCompany}
+									/>
+									<HomeTeam />
+								</div>
+							) : (
+								<div className={styles.studentColumn}>
+									<HomeProject />
+									<HomeTeam />
+								</div>
+							)
 						) : (
 							<>
 								<HomeStats />
@@ -99,8 +238,8 @@ export const Home: FC = () => {
 							</>
 						)}
 					</div>
+					{!isStudent && <HomeMentorTeams teams={mentorTeams} />}
 				</div>
 			</div>
-		)
 	);
 };

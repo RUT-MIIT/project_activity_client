@@ -63,12 +63,19 @@
 	}
 }
 
+.loader {
+	display: flex;
+	justify-content: center;
+	padding: 80px 0;
+}
+
 .container {
 	width: 100%;
 	margin: 0;
 
 	display: flex;
 	flex-direction: column;
+	gap: 20px;
 }
 
 .row {
@@ -82,15 +89,17 @@
 
 .row_student {
 	width: 100%;
+	min-width: 0;
 	margin: 0;
 
 	display: grid;
-	grid-template-columns: 400px 1fr;
+	grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
 	gap: 20px;
 }
 
 .studentColumn {
 	width: 100%;
+	min-width: 0;
 
 	display: flex;
 	flex-direction: column;
@@ -112,7 +121,7 @@
 	}
 
 	.row_student {
-		grid-template-columns: 300px 1fr;
+		grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
 		gap: 16px;
 	}
 }

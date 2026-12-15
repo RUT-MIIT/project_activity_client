@@ -25,7 +25,7 @@
 
 .layout {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) 380px;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
 	gap: 12px;
 	align-items: start;
 }
@@ -45,6 +45,61 @@
 
 .actions {
 	width: 100%;
+}
+
+.schedule {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 12px;
+}
+
+.time {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	gap: 8px;
+
+	&__sep {
+		font-size: 16px;
+		line-height: 18px;
+		font-weight: 600;
+		color: var(--main-black-color);
+	}
+}
+
+.filePick {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	min-height: 40px;
+	padding: 9px 16px;
+	box-sizing: border-box;
+	border: 1px solid var(--main-grey-light-color);
+	border-radius: var(--border-radius);
+	background: var(--main-white-color);
+	cursor: pointer;
+
+	&__name,
+	&__placeholder {
+		min-width: 0;
+		overflow: hidden;
+		font-size: 14px;
+		line-height: 18px;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	&__name {
+		color: var(--main-black-color);
+	}
+
+	&__placeholder {
+		color: var(--main-grey-color);
+	}
+
+	&__input {
+		display: none;
+	}
 }
 
 @media (max-width: 1100px) {

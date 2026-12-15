@@ -1,4 +1,9 @@
-import type { ReactNode, FormEventHandler, ChangeEvent } from 'react';
+import type {
+	ReactNode,
+	FormEventHandler,
+	ChangeEvent,
+	FocusEvent,
+} from 'react';
 
 export interface IFormProps {
 	title?: string;
@@ -28,12 +33,13 @@ export interface IFormFieldError {
 }
 
 export interface IFormInputProps {
-	type?: 'text' | 'number' | 'password' | 'date';
+	type?: 'text' | 'number' | 'password' | 'date' | 'time' | 'datetime-local';
 	name: string;
 	placeholder?: string;
 	value: string;
 	autoComplete?: string;
 	onChange: (e: ChangeEvent<HTMLInputElement>) => void;
+	onBlur?: (e: FocusEvent<HTMLInputElement>) => void;
 	disabled?: boolean;
 	min?: string | number;
 	max?: string | number;

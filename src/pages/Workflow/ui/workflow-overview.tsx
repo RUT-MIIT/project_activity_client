@@ -12,6 +12,10 @@ import {
 	getWorkflowTeamActivityAction,
 } from '../../../store/workflow/actions';
 import {
+	getTeamSemesterEventsListAction,
+	getWorkflowEventDetailAction,
+} from '../../../store/workflow-events/actions';
+import {
 	selectWorkflowDashboardError,
 	selectWorkflowDashboardLoaded,
 	selectWorkflowDashboardLoading,
@@ -43,9 +47,11 @@ import { useToast } from '../../../shared/components/ToastProvider/ui/ToastProvi
 
 import { buildWorkflowTabPath } from '../lib/routes';
 import { getMemberRoleName } from '../lib/helpers';
-import { isWorkflowTeamSemesterMentor } from '../lib/task-permissions';
 import {
-	formatEventLocation,
+	isWorkflowStaffUser,
+	isWorkflowTeamSemesterMentor,
+} from '../lib/task-permissions';
+import {
 	formatEventSchedule,
 	getEventStatus,
 	getEventTypeColor,
@@ -67,12 +73,14 @@ import {
 import { WorkflowOverviewHero } from './workflow-overview-hero';
 import { WorkflowOverviewCardHeading } from './workflow-overview-card-heading';
 import { WorkflowOverviewTaskCard } from './workflow-overview-task-card';
+import { WorkflowEventDetail } from './workflow-event-detail';
 import { WorkflowEventStatus } from './workflow-event-status';
 import { WorkflowMemberModal } from './workflow-member-modal';
 import { WorkflowMentorModal } from './workflow-mentor-modal';
 import linkIcon from '../../../shared/images/icons/link.png';
 
 import styles from '../styles/workflow.module.scss';
+import eventsStyles from '../styles/events.module.scss';
 import fileStyles from '../styles/tasks.module.scss';
 
 const getThunkErrorText = (payload: unknown, fallback: string) =>
@@ -116,12 +124,24 @@ export const WorkflowOverview: FC = () => {
 	const isLoadingTeamActivity = useSelector(selectWorkflowTeamActivityLoading);
 	const teamActivityLoaded = useSelector(selectWorkflowTeamActivityLoaded);
 	const teamActivityError = useSelector(selectWorkflowTeamActivityError);
+	const {
+		teamCalendarEvents,
+		isLoadingTeamCalendar,
+		teamCalendarLoaded,
+		teamCalendarError,
+		teamCalendarSemesterId,
+		eventDetail,
+		eventDetailId,
+		isLoadingEventDetail,
+		eventDetailError,
+	} = useSelector((state) => state.workflowEvents);
 	const [selectedMember, setSelectedMember] = useState<ITaskMember | null>(
 		null
 	);
 	const [selectedMentor, setSelectedMentor] = useState<IOverviewMentor | null>(
 		null
 	);
+	const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
 
 	useEffect(() => {
 		if (!teamSemesterId) {
@@ -131,6 +151,7 @@ export const WorkflowOverview: FC = () => {
 		dispatch(getWorkflowDashboardAction());
 		dispatch(getWorkflowRecentTeamArtifactsAction());
 		dispatch(getWorkflowTeamActivityAction());
+		void dispatch(getTeamSemesterEventsListAction({ teamSemesterId }));
 	}, [dispatch, teamSemesterId]);
 
 	const teamMembers = useMemo(
@@ -143,6 +164,7 @@ export const WorkflowOverview: FC = () => {
 		[teamInfo]
 	);
 	const isMentorOverview = isWorkflowTeamSemesterMentor(user?.id, teamInfo);
+	const showReviewTasks = isMentorOverview || isWorkflowStaffUser(user);
 
 	const openLinkArtifact = (url: string) => {
 		window.open(url, '_blank', 'noopener,noreferrer');
@@ -200,7 +222,35 @@ export const WorkflowOverview: FC = () => {
 		isLoadingRecentArtifacts && !recentArtifactsLoaded;
 	const isTeamActivityInitialLoading =
 		isLoadingTeamActivity && !teamActivityLoaded;
-	const upcomingEvents = getOverviewEvents([], 4);
+	const teamEvents = useMemo(() => {
+		if (teamSemesterId !== teamCalendarSemesterId) {
+			return [];
+		}
+
+		return teamCalendarEvents;
+	}, [teamCalendarEvents, teamCalendarSemesterId, teamSemesterId]);
+	const upcomingEvents = useMemo(
+		() => getOverviewEvents(teamEvents, 4),
+		[teamEvents]
+	);
+	const isEventsInitialLoading =
+		Boolean(teamSemesterId) &&
+		isLoadingTeamCalendar &&
+		(!teamCalendarLoaded || teamSemesterId !== teamCalendarSemesterId);
+	const selectedListEvent =
+		teamEvents.find((event) => event.id === selectedEventId) || null;
+	const selectedEvent =
+		selectedEventId && eventDetailId === selectedEventId
+			? eventDetail
+			: selectedListEvent;
+
+	useEffect(() => {
+		if (!selectedEventId) {
+			return;
+		}
+
+		void dispatch(getWorkflowEventDetailAction(selectedEventId));
+	}, [dispatch, selectedEventId]);
 
 	const goToWorkflowTab = (tab: string) => {
 		if (!teamSemesterId) {
@@ -248,32 +298,47 @@ export const WorkflowOverview: FC = () => {
 						stagesProgress={stagesProgress}
 						teamProgress={teamProgress}
 						myTasksProgress={myTasksCounter}
-						showMyProgress={!isMentorOverview}
-						onOpenProjectInfo={() => goToWorkflowTab('info')}
+						showMyProgress={!showReviewTasks}
 					/>
 
-					{!isMentorOverview && (
-						<Card className={styles.overviewPanel}>
-							<WorkflowOverviewCardHeading
-								title='Мои задачи'
-								hint='Задачи, где вы назначены исполнителем'
-								counter={myTasksCounter}
+					<Card className={styles.overviewPanel}>
+						<WorkflowOverviewCardHeading
+							title={showReviewTasks ? 'Задачи на проверке' : 'Мои задачи'}
+							hint={
+								showReviewTasks
+									? 'Задачи команды, которые ждут вашей проверки'
+									: 'Задачи, где вы назначены исполнителем'
+							}
+							counter={showReviewTasks ? undefined : myTasksCounter}
+							counterLabel={
+								showReviewTasks && myTasks.length > 0
+									? String(myTasks.length)
+									: undefined
+							}
+						/>
+						{myTasks.length > 0 ? (
+							<ul className={styles.overviewMyTasks}>
+								{myTasks.map((task) => (
+									<li key={task.id}>
+										<WorkflowOverviewTaskCard task={task} />
+									</li>
+								))}
+							</ul>
+						) : (
+							<Notice
+								type='info'
+								title={
+									showReviewTasks
+										? 'Нет задач на проверке'
+										: 'Нет назначенных задач'
+								}
+								text={
+									showReviewTasks
+										? 'Когда команда отправит задачу на проверку, она появится в этом блоке.'
+										: 'Когда вам назначат задачу исполнителем, она появится в этом блоке.'
+								}
 							/>
-							{myTasks.length > 0 ? (
-								<ul className={styles.overviewMyTasks}>
-									{myTasks.map((task) => (
-										<li key={task.id}>
-											<WorkflowOverviewTaskCard task={task} />
-										</li>
-									))}
-								</ul>
-							) : (
-								<Notice
-									type='info'
-									title='Нет назначенных задач'
-									text='Когда вам назначат задачу исполнителем, она появится в этом блоке.'
-								/>
-							)}
+						)}
 							<CardControl>
 								<Button
 									text='К доске задач'
@@ -287,47 +352,55 @@ export const WorkflowOverview: FC = () => {
 								/>
 							</CardControl>
 						</Card>
-					)}
 
 					<Card className={styles.overviewPanel}>
 						<WorkflowOverviewCardHeading
 							title='Календарь мероприятий'
 							hint='Ближайшие события команды'
 						/>
-						{upcomingEvents.length > 0 ? (
+						{teamCalendarError && (
+							<Notice
+								type='error'
+								title='Мероприятия'
+								text={teamCalendarError}
+							/>
+						)}
+						{isEventsInitialLoading ? (
+							<Preloader />
+						) : upcomingEvents.length > 0 ? (
 							<ul className={styles.feed}>
-								{upcomingEvents.map((event) => (
-									<li key={event.id}>
-										<button
-											className={styles.event}
-											type='button'
-											onClick={() => goToWorkflowTab('events')}>
-											<span
-												className={`${styles.event__mark} ${
-													styles[
-														`event__mark_color_${getEventTypeColor(event.type)}`
-													]
-												}`}
-											/>
-											<div className={styles.event__main}>
-												<p className={styles.event__title}>{event.title}</p>
-												<p className={styles.event__meta}>
-													{formatEventSchedule(event)} ·{' '}
-													{formatEventLocation(event)}
-												</p>
-											</div>
-											<div className={styles.event__aside}>
-												<Badge
-													text={getEventTypeText(event.type)}
-													color={getEventTypeColor(event.type)}
+								{upcomingEvents.map((event) => {
+									const typeColor = getEventTypeColor(event.type);
+									const typeLabel =
+										event.eventTypeTitle || getEventTypeText(event.type);
+
+									return (
+										<li key={event.id}>
+											<button
+												className={styles.event}
+												type='button'
+												onClick={() => setSelectedEventId(event.id)}>
+												<span
+													className={`${styles.event__mark} ${
+														styles[`event__mark_color_${typeColor}`]
+													}`}
 												/>
-												<WorkflowEventStatus
-													status={getEventStatus(event)}
-												/>
-											</div>
-										</button>
-									</li>
-								))}
+												<div className={styles.event__main}>
+													<p className={styles.event__title}>{event.title}</p>
+													<p className={styles.event__meta}>
+														{formatEventSchedule(event)}
+													</p>
+												</div>
+												<div className={styles.event__aside}>
+													<Badge text={typeLabel} color={typeColor} />
+													<WorkflowEventStatus
+														status={getEventStatus(event)}
+													/>
+												</div>
+											</button>
+										</li>
+									);
+								})}
 							</ul>
 						) : (
 							<Notice
@@ -594,6 +667,34 @@ export const WorkflowOverview: FC = () => {
 				title='Наставник команды'
 				description='Контактные данные и сведения о наставнике'>
 				{selectedMentor && <WorkflowMentorModal mentor={selectedMentor} />}
+			</Modal>
+
+			<Modal
+				isOpen={Boolean(selectedEventId)}
+				onClose={() => setSelectedEventId(null)}
+				title={selectedEvent?.title || selectedListEvent?.title}
+				description='Карточка мероприятия'>
+				{eventDetailError && (
+					<Notice
+						type='error'
+						title='Карточка мероприятия'
+						text={eventDetailError}
+					/>
+				)}
+				{isLoadingEventDetail && !eventDetail && (
+					<div className={eventsStyles.loader}>
+						<Preloader />
+					</div>
+				)}
+				{selectedEvent && (
+					<WorkflowEventDetail
+						event={selectedEvent}
+						onOpenModule={(path) => {
+							setSelectedEventId(null);
+							navigate(path);
+						}}
+					/>
+				)}
 			</Modal>
 		</div>
 	);

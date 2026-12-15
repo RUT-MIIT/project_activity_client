@@ -86,6 +86,22 @@ export const formatDayTitle = (key: string) => {
 };
 
 export const formatEventSchedule = (event: IWorkflowEvent) => {
+	const isDatePeriod =
+		event.endAt &&
+		event.startAt.includes('T00:00:00') &&
+		event.endAt.includes('T23:59:59');
+
+	if (isDatePeriod && event.endAt) {
+		const startLabel = formatDate(event.startAt);
+		const endLabel = formatDate(event.endAt);
+
+		if (startLabel === endLabel) {
+			return startLabel;
+		}
+
+		return `${startLabel} — ${endLabel}`;
+	}
+
 	if (event.endAt) {
 		return `${formatDate(event.startAt)} ${formatTime(
 			event.startAt
@@ -129,6 +145,8 @@ export const getEventTypeText = (type: TEventType) => {
 			return 'Экспертиза проекта';
 		case 'defense':
 			return 'Защита проекта';
+		case 'pre_defense':
+			return 'Предзащита';
 		default:
 			return type;
 	}
@@ -147,13 +165,23 @@ export const getEventTypeColor = (
 		case 'expert_pipe':
 			return 'grey';
 		case 'expertise':
-			return 'green';
+			return 'yellow';
 		case 'defense':
 			return 'red';
+		case 'pre_defense':
+			return 'green';
 		default:
 			return 'blue';
 	}
 };
+
+/** Типы мероприятий для подписи к цветам точек в календаре команды */
+export const TEAM_CALENDAR_LEGEND_TYPES = [
+	'customer_meeting',
+	'defense',
+	'checkpoint',
+	'pre_defense',
+] as const satisfies readonly TEventType[];
 
 export const getEventStatus = (
 	event: IWorkflowEvent,

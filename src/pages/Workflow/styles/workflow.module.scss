@@ -397,19 +397,13 @@ $overview-panel-padding: 16px 20px;
 
 	&__header {
 		display: flex;
-		align-items: flex-start;
+		align-items: center;
 		gap: 16px;
-		flex-wrap: wrap;
-
-		> button {
-			margin-left: auto;
-			flex-shrink: 0;
-		}
 	}
 
 	&__cover {
-		width: 120px;
-		height: 120px;
+		width: 64px;
+		height: 64px;
 		flex-shrink: 0;
 		border-radius: var(--border-radius);
 		overflow: hidden;

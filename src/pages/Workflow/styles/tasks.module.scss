@@ -216,6 +216,10 @@
 		&_planned {
 			color: var(--accent-grey-color);
 		}
+
+		&_review {
+			color: var(--main-blue-color);
+		}
 	}
 
 	&__statLabel {
@@ -686,6 +690,15 @@
 		overflow-x: auto;
 	}
 
+	&__tabViewport {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		min-height: min(360px, 48vh);
+		box-sizing: border-box;
+	}
+
 	&__scrollArea {
 		max-height: min(280px, 38vh);
 		overflow-y: auto;
@@ -694,22 +707,32 @@
 	}
 
 	&__tabLoader {
-		min-height: 280px;
+		min-height: min(280px, 40vh);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 		gap: 16px;
 
+		&_overlay {
+			position: absolute;
+			inset: 0;
+			z-index: 2;
+			min-height: 0;
+			margin: 0;
+			background: color-mix(in srgb, var(--main-white-color) 82%, transparent);
+			backdrop-filter: blur(1px);
+		}
+
 		&_compact {
-			min-height: 112px;
+			min-height: min(280px, 40vh);
 			gap: 12px;
 		}
 	}
 
 	&__tabLoaderSpinner {
-		width: 44px;
-		height: 44px;
+		width: 36px;
+		height: 36px;
 		border: 2px solid var(--main-blue-background-color);
 		border-bottom-color: var(--main-blue-color);
 		border-radius: 50%;

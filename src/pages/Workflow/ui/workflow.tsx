@@ -12,9 +12,7 @@ import { useDispatch, useSelector } from '../../../store/store';
 import { Section } from '../../../shared/components/Section';
 import { Tabs } from '../../../shared/components/Tabs/ui/tabs';
 import { Preloader } from '../../../shared/components/Preloader/ui/preloader';
-import { EROLES } from '../../../shared/utils/roles';
 import { EMAINROUTES } from '../../../shared/utils/routes';
-import { getMyGroupAction } from '../../../store/student/actions';
 import {
 	getWorkflowTeamInfoAction,
 	getWorkflowTeamProjectAction,
@@ -33,6 +31,7 @@ import {
 	WORKFLOW_TEAM_NOT_ENROLLED_NOTICE_TEXT,
 } from '../lib/team-project-enrollment';
 import { useWorkflowReference } from '../../../store/workflow/use-workflow-reference';
+import { useWorkflowTeamAccess } from '../lib/use-workflow-team-access';
 import { workflowTabs } from '../lib/helpers';
 import {
 	buildWorkflowTabPath,
@@ -56,10 +55,7 @@ const WorkflowTeamScope: FC = () => {
 	const routeTeamSemesterId = parseWorkflowTeamSemesterIdParam(
 		teamSemesterIdParam
 	);
-	const storeTeamSemesterId = useSelector(
-		(state) => state.workflow.teamSemesterId
-	);
-	const userRole = useSelector((state) => state.user.user?.role);
+	const { access, canLoadTeam } = useWorkflowTeamAccess(routeTeamSemesterId);
 	const teamInfo = useSelector(selectWorkflowTeamInfo);
 	const teamInfoLoaded = useSelector(selectWorkflowTeamInfoLoaded);
 	const teamProject = useSelector(selectWorkflowTeamProject);
@@ -68,7 +64,7 @@ const WorkflowTeamScope: FC = () => {
 
 	useWorkflowReference();
 
-	const activeTeamSemesterId = routeTeamSemesterId ?? storeTeamSemesterId;
+	const activeTeamSemesterId = canLoadTeam ? routeTeamSemesterId : null;
 	const isWorkflowBootstrapReady =
 		Boolean(activeTeamSemesterId) && teamInfoLoaded && teamProjectLoaded;
 	const isAwaitingProjectEnrollment =
@@ -87,16 +83,12 @@ const WorkflowTeamScope: FC = () => {
 	}, [routeTeamSemesterId]);
 
 	useLayoutEffect(() => {
-		if (routeTeamSemesterId) {
-			dispatch(setWorkflowTeamSemesterId(routeTeamSemesterId));
+		if (!canLoadTeam || !routeTeamSemesterId) {
+			return;
 		}
-	}, [dispatch, routeTeamSemesterId]);
 
-	useEffect(() => {
-		if (userRole === EROLES.STUDENT) {
-			dispatch(getMyGroupAction());
-		}
-	}, [dispatch, userRole]);
+		dispatch(setWorkflowTeamSemesterId(routeTeamSemesterId));
+	}, [canLoadTeam, dispatch, routeTeamSemesterId]);
 
 	useEffect(() => {
 		if (!activeTeamSemesterId) {
@@ -123,7 +115,7 @@ const WorkflowTeamScope: FC = () => {
 			sectionTitle={{ text: 'Работа с проектом' }}
 			sectionDescription='Пространство команды для работы над выбранным проектом'
 			withHeaderMargin>
-			{!isWorkflowBootstrapReady ? (
+			{access === 'denied' || !isWorkflowBootstrapReady ? (
 				<div className={styles.bootstrapLoader}>
 					<Preloader />
 				</div>

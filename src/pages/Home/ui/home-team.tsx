@@ -48,7 +48,9 @@ export const HomeTeam: FC = () => {
 	};
 
 	return (
-		<Card title='Моя команда' subtitle='Информация о вашей команде'>
+		<Card
+			title={myTeam ? undefined : 'Моя команда'}
+			subtitle={myTeam ? undefined : 'Информация о вашей команде'}>
 			{!group ? (
 				<Notice
 					type='warning'

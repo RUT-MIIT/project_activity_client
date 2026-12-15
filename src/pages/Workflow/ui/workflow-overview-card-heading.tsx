@@ -12,11 +12,12 @@ interface IWorkflowOverviewCardHeadingProps {
 		completed: number;
 		total: number;
 	};
+	counterLabel?: string;
 }
 
 export const WorkflowOverviewCardHeading: FC<
 	IWorkflowOverviewCardHeadingProps
-> = ({ title, hint, counter }) => {
+> = ({ title, hint, counter, counterLabel }) => {
 	const infoButton = (
 		<button
 			type='button'
@@ -37,10 +38,15 @@ export const WorkflowOverviewCardHeading: FC<
 			) : (
 				infoButton
 			)}
-			{counter && counter.total > 0 && (
-				<span className={styles.overviewCardCounter}>
-					{counter.completed} из {counter.total}
-				</span>
+			{counterLabel ? (
+				<span className={styles.overviewCardCounter}>{counterLabel}</span>
+			) : (
+				counter &&
+				counter.total > 0 && (
+					<span className={styles.overviewCardCounter}>
+						{counter.completed} из {counter.total}
+					</span>
+				)
 			)}
 		</div>
 	);

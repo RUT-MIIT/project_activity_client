@@ -100,6 +100,7 @@ export const WorkflowTasks: FC = () => {
 
 	const [tasks, setTasks] = useState<IWorkflowTask[]>([]);
 	const [onlyMyTasks, setOnlyMyTasks] = useState(false);
+	const [onlyOnReviewTasks, setOnlyOnReviewTasks] = useState(false);
 	const [isTeamTasksInfoOpen, setIsTeamTasksInfoOpen] = useState(false);
 
 	useEffect(() => {
@@ -109,6 +110,8 @@ export const WorkflowTasks: FC = () => {
 	useEffect(() => {
 		if (isMentorTasksView) {
 			setOnlyMyTasks(false);
+		} else {
+			setOnlyOnReviewTasks(false);
 		}
 	}, [isMentorTasksView]);
 
@@ -121,19 +124,24 @@ export const WorkflowTasks: FC = () => {
 	const [overStageId, setOverStageId] = useState<TTaskStageId | null>(null);
 
 	const selectedTask = tasks.find((task) => task.id === selectedId) || null;
-	const boardStats = useMemo(() => getTaskBoardStats(tasks), [tasks]);
-	const overall = useMemo(() => getOverallTaskProgress(tasks), [tasks]);
-	const myProgress = useMemo(
-		() => (user?.id ? getMemberProgress(tasks, user.id) : { total: 0, done: 0, percent: 0 }),
-		[tasks, user?.id]
-	);
 	const displayTasks = useMemo(() => {
+		if (isMentorTasksView && onlyOnReviewTasks) {
+			return tasks.filter((task) => task.status === 'on_review');
+		}
+
 		if (!onlyMyTasks || !user?.id) {
 			return tasks;
 		}
 
 		return tasks.filter((task) => task.assigneeIds.includes(user.id));
-	}, [onlyMyTasks, tasks, user?.id]);
+	}, [isMentorTasksView, onlyOnReviewTasks, onlyMyTasks, tasks, user?.id]);
+	const boardStats = useMemo(() => getTaskBoardStats(tasks), [tasks]);
+	const overall = useMemo(() => getOverallTaskProgress(tasks), [tasks]);
+	const teamOnReviewCount = boardStats.onReview;
+	const myProgress = useMemo(
+		() => (user?.id ? getMemberProgress(tasks, user.id) : { total: 0, done: 0, percent: 0 }),
+		[tasks, user?.id]
+	);
 	const canDragTask = useMemo(
 		() => (task: IWorkflowTask) => canMoveTaskBetweenStages(task, group, user),
 		[group, user]
@@ -284,10 +292,7 @@ export const WorkflowTasks: FC = () => {
 			)}
 
 			<div className={styles.tasksBody}>
-			<div
-				className={`${styles.summary} ${
-					isMentorTasksView ? styles.summary_withoutAside : ''
-				}`}>
+			<div className={styles.summary}>
 				<div className={styles.summary__intro}>
 					<div className={styles.summary__heading}>
 						<h2 className={styles.summary__title}>Задачи команды</h2>
@@ -327,6 +332,15 @@ export const WorkflowTasks: FC = () => {
 							</span>
 							<span className={styles.summary__statLabel}>в работе</span>
 						</div>
+						{isMentorTasksView && (
+							<div className={styles.summary__stat}>
+								<span
+									className={`${styles.summary__statValue} ${styles.summary__statValue_review}`}>
+									{boardStats.onReview}
+								</span>
+								<span className={styles.summary__statLabel}>на проверке</span>
+							</div>
+						)}
 						<div className={styles.summary__stat}>
 							<span
 								className={`${styles.summary__statValue} ${styles.summary__statValue_planned}`}>
@@ -347,31 +361,51 @@ export const WorkflowTasks: FC = () => {
 					</div>
 				</div>
 
-				{!isMentorTasksView && (
-					<div className={styles.summary__aside}>
-						<div className={styles.summary__mine}>
-							<div>
-								<p className={styles.summary__mineLabel}>Мои задачи</p>
-								<p className={styles.summary__mineValue}>
-									{myProgress.done}
-									<span className={styles.summary__mineSep}> / </span>
-									{myProgress.total}
-								</p>
+				<div className={styles.summary__aside}>
+					{isMentorTasksView ? (
+						<>
+							<div className={styles.summary__mine}>
+								<div>
+									<p className={styles.summary__mineLabel}>Ожидают проверки</p>
+									<p className={styles.summary__mineValue}>
+										{teamOnReviewCount}
+									</p>
+								</div>
 							</div>
-							<span className={styles.summary__minePercent}>
-								{myProgress.percent}%
-							</span>
-						</div>
-						<div className={styles.summary__filter}>
-							<Checkbox
-								checked={onlyMyTasks}
-								onChange={setOnlyMyTasks}
-								label='Только мои задачи'
-								disabled={!user?.id}
-							/>
-						</div>
-					</div>
-				)}
+							<div className={styles.summary__filter}>
+								<Checkbox
+									checked={onlyOnReviewTasks}
+									onChange={setOnlyOnReviewTasks}
+									label='Только задачи на проверке'
+								/>
+							</div>
+						</>
+					) : (
+						<>
+							<div className={styles.summary__mine}>
+								<div>
+									<p className={styles.summary__mineLabel}>Мои задачи</p>
+									<p className={styles.summary__mineValue}>
+										{myProgress.done}
+										<span className={styles.summary__mineSep}> / </span>
+										{myProgress.total}
+									</p>
+								</div>
+								<span className={styles.summary__minePercent}>
+									{myProgress.percent}%
+								</span>
+							</div>
+							<div className={styles.summary__filter}>
+								<Checkbox
+									checked={onlyMyTasks}
+									onChange={setOnlyMyTasks}
+									label='Только мои задачи'
+									disabled={!user?.id}
+								/>
+							</div>
+						</>
+					)}
+				</div>
 			</div>
 
 			<div className={styles.taskBoard}>

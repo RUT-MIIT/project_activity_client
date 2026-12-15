@@ -10,6 +10,7 @@ export const FormInput: FC<IFormInputProps> = ({
 	value,
 	autoComplete = 'off',
 	onChange,
+	onBlur,
 	disabled = false,
 	min,
 	max,
@@ -29,6 +30,7 @@ export const FormInput: FC<IFormInputProps> = ({
 				id={`id-${name}`}
 				value={value}
 				onChange={onChange}
+				onBlur={onBlur}
 				placeholder={placeholder}
 				autoComplete={autoComplete}
 				disabled={disabled}

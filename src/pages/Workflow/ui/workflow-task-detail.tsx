@@ -109,14 +109,19 @@ interface IWorkflowTaskDetailProps {
 	}) => void;
 }
 
-const DetailTabLoader: FC<{ caption?: string; compact?: boolean }> = ({
+const DetailTabLoader: FC<{
+	caption?: string;
+	compact?: boolean;
+	overlay?: boolean;
+}> = ({
 	caption = 'Загрузка…',
 	compact = false,
+	overlay = false,
 }) => (
 	<div
 		className={`${styles.detail__tabLoader} ${
 			compact ? styles.detail__tabLoader_compact : ''
-		}`}
+		} ${overlay ? styles.detail__tabLoader_overlay : ''}`}
 		role='status'
 		aria-live='polite'>
 		<span className={styles.detail__tabLoaderSpinner} aria-hidden />
@@ -228,6 +233,7 @@ export const WorkflowTaskDetail: FC<IWorkflowTaskDetailProps> = ({
 			assignee: '',
 		});
 	const fileInputRef = useRef<HTMLInputElement>(null);
+	const fetchedDetailTabsRef = useRef(new Set<string>());
 	const taskActivitySphereOptions = useSelector(
 		selectWorkflowActivitySphereOptions
 	);
@@ -279,6 +285,7 @@ export const WorkflowTaskDetail: FC<IWorkflowTaskDetailProps> = ({
 	);
 
 	useEffect(() => {
+		fetchedDetailTabsRef.current = new Set();
 		setTab('description');
 		setComment('');
 		setEditingCommentId(null);
@@ -320,6 +327,12 @@ export const WorkflowTaskDetail: FC<IWorkflowTaskDetailProps> = ({
 	]);
 
 	useEffect(() => {
+		const tabKey = `${task.id}:${tab}`;
+
+		if (fetchedDetailTabsRef.current.has(tabKey)) {
+			return;
+		}
+
 		if (tab === 'artifacts') {
 			void (async () => {
 				const result = await dispatch(getWorkflowTaskArtifactsAction(task.id));
@@ -333,6 +346,11 @@ export const WorkflowTaskDetail: FC<IWorkflowTaskDetailProps> = ({
 						),
 						type: 'error',
 					});
+					return;
+				}
+
+				if (getWorkflowTaskArtifactsAction.fulfilled.match(result)) {
+					fetchedDetailTabsRef.current.add(tabKey);
 				}
 			})();
 		}
@@ -352,6 +370,11 @@ export const WorkflowTaskDetail: FC<IWorkflowTaskDetailProps> = ({
 						),
 						type: 'error',
 					});
+					return;
+				}
+
+				if (getWorkflowTaskCommentsAction.fulfilled.match(result)) {
+					fetchedDetailTabsRef.current.add(tabKey);
 				}
 			})();
 		}
@@ -369,6 +392,11 @@ export const WorkflowTaskDetail: FC<IWorkflowTaskDetailProps> = ({
 						),
 						type: 'error',
 					});
+					return;
+				}
+
+				if (getWorkflowTaskSubtasksAction.fulfilled.match(result)) {
+					fetchedDetailTabsRef.current.add(tabKey);
 				}
 			})();
 		}
@@ -386,6 +414,11 @@ export const WorkflowTaskDetail: FC<IWorkflowTaskDetailProps> = ({
 						),
 						type: 'error',
 					});
+					return;
+				}
+
+				if (getWorkflowTaskHistoryAction.fulfilled.match(result)) {
+					fetchedDetailTabsRef.current.add(tabKey);
 				}
 			})();
 		}
@@ -888,6 +921,7 @@ export const WorkflowTaskDetail: FC<IWorkflowTaskDetailProps> = ({
 			</div>
 
 			{tab === 'description' && (
+				<div className={styles.detail__tabViewport}>
 				<>
 					{!canManageTasks && (
 						<Notice
@@ -1123,14 +1157,15 @@ export const WorkflowTaskDetail: FC<IWorkflowTaskDetailProps> = ({
 						</div>
 					)}
 				</>
+				</div>
 			)}
 
-			{tab === 'artifacts' &&
-				(isLoadingArtifacts && artifactItems.length === 0 ? (
-					<div className={styles.detail__panel}>
-						<DetailTabLoader caption='Загружаем артефакты…' compact />
-					</div>
-				) : (
+			{tab === 'artifacts' && (
+				<div className={styles.detail__tabViewport}>
+					{isLoadingArtifacts && artifactItems.length === 0 && (
+						<DetailTabLoader caption='Загружаем артефакты…' overlay />
+					)}
+					{(!isLoadingArtifacts || artifactItems.length > 0) && (
 				<>
 					<div className={styles.detail__panel}>
 						<p className={styles.detail__label}>Список артефактов</p>
@@ -1344,14 +1379,16 @@ export const WorkflowTaskDetail: FC<IWorkflowTaskDetailProps> = ({
 						)}
 					</form>
 				</>
-				))}
+					)}
+				</div>
+			)}
 
-			{tab === 'comments' &&
-				(isLoadingComments && task.comments.length === 0 ? (
-					<div className={styles.detail__panel}>
-						<DetailTabLoader caption='Загружаем комментарии…' compact />
-					</div>
-				) : (
+			{tab === 'comments' && (
+				<div className={styles.detail__tabViewport}>
+					{isLoadingComments && task.comments.length === 0 && (
+						<DetailTabLoader caption='Загружаем комментарии…' overlay />
+					)}
+					{(!isLoadingComments || task.comments.length > 0) && (
 				<div className={styles.detail__panel}>
 					{task.comments.length > 0 ? (
 						<div className={styles.detail__scrollArea}>
@@ -1474,13 +1511,18 @@ export const WorkflowTaskDetail: FC<IWorkflowTaskDetailProps> = ({
 						/>
 					</form>
 				</div>
-				))}
+					)}
+				</div>
+			)}
 
 			{tab === 'history' && (
+				<div className={styles.detail__tabViewport}>
+					{isLoadingHistory && task.history.length === 0 && (
+						<DetailTabLoader caption='Загружаем активность…' overlay />
+					)}
+					{(!isLoadingHistory || task.history.length > 0) && (
 				<div className={styles.detail__panel}>
-					{isLoadingHistory && task.history.length === 0 ? (
-						<DetailTabLoader caption='Загружаем активность…' />
-					) : task.history.length > 0 ? (
+					{task.history.length > 0 ? (
 						<>
 							<div className={styles.detail__scrollArea}>
 								<ol className={styles.timeline}>
@@ -1561,14 +1603,16 @@ export const WorkflowTaskDetail: FC<IWorkflowTaskDetailProps> = ({
 						<p className={styles.detail__empty}>Активность пока пуста</p>
 					)}
 				</div>
+					)}
+				</div>
 			)}
 
-			{tab === 'subtasks' &&
-				(isLoadingSubtasks && task.subtasks.length === 0 ? (
-					<div className={styles.detail__panel}>
-						<DetailTabLoader caption='Загружаем подзадачи…' compact />
-					</div>
-				) : (
+			{tab === 'subtasks' && (
+				<div className={styles.detail__tabViewport}>
+					{isLoadingSubtasks && task.subtasks.length === 0 && (
+						<DetailTabLoader caption='Загружаем подзадачи…' overlay />
+					)}
+					{(!isLoadingSubtasks || task.subtasks.length > 0) && (
 				<div className={styles.detail__panel}>
 					<Notice
 						type='info'
@@ -1749,7 +1793,9 @@ export const WorkflowTaskDetail: FC<IWorkflowTaskDetailProps> = ({
 					</form>
 					)}
 				</div>
-				))}
+					)}
+				</div>
+			)}
 		</div>
 	);
 };

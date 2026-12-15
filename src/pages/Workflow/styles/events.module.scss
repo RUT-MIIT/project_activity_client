@@ -1,3 +1,9 @@
+.loader {
+	display: flex;
+	justify-content: center;
+	padding: 48px 0;
+}
+
 .toolbar {
 	width: 100%;
 	margin: 0 0 16px;
@@ -112,6 +118,29 @@
 				background: var(--inactive-color);
 			}
 		}
+	}
+}
+
+.legend {
+	margin: 8px 0 0;
+	padding: 12px 0 0;
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 20px;
+	border-top: 1px solid var(--main-grey-light-color);
+
+	&__item {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	&__label {
+		font-size: 12px;
+		line-height: 16px;
+		color: var(--main-grey-dark-color);
 	}
 }
 
@@ -250,15 +279,77 @@
 	justify-content: space-between;
 	gap: 12px;
 	border: 1px solid var(--main-grey-light-color);
+	border-left-width: 4px;
+	border-left-color: var(--main-grey-light-color);
 	border-radius: var(--border-radius);
 	background: var(--main-white-color);
 	text-align: left;
 	cursor: pointer;
 
-	&:hover,
-	&_highlighted {
-		border-color: var(--main-blue-color);
-		background: var(--main-blue-background-color);
+	&_accent_blue {
+		border-left-color: var(--main-blue-color);
+
+		&:hover,
+		&.row_highlighted {
+			border-color: var(--main-blue-color);
+			border-left-color: var(--main-blue-color);
+			background: var(--main-blue-background-color);
+		}
+	}
+
+	&_accent_yellow {
+		border-left-color: var(--accent-yellow-color);
+
+		&:hover,
+		&.row_highlighted {
+			border-color: var(--accent-yellow-color);
+			border-left-color: var(--accent-yellow-color);
+			background: var(--background-yellow-color);
+		}
+	}
+
+	&_accent_green {
+		border-left-color: var(--accent-green-color);
+
+		&:hover,
+		&.row_highlighted {
+			border-color: var(--accent-green-color);
+			border-left-color: var(--accent-green-color);
+			background: var(--background-green-color);
+		}
+	}
+
+	&_accent_grey {
+		border-left-color: var(--main-grey-color);
+
+		&:hover,
+		&.row_highlighted {
+			border-color: var(--main-grey-color);
+			border-left-color: var(--main-grey-color);
+			background: var(--inactive-color);
+		}
+	}
+
+	&_accent_red {
+		border-left-color: var(--accent-red-color);
+
+		&:hover,
+		&.row_highlighted {
+			border-color: var(--accent-red-color);
+			border-left-color: var(--accent-red-color);
+			background: var(--background-red-color);
+		}
+	}
+
+	&_accent_purple {
+		border-left-color: var(--accent-purple-color);
+
+		&:hover,
+		&.row_highlighted {
+			border-color: var(--accent-purple-color);
+			border-left-color: var(--accent-purple-color);
+			background: var(--background-purple-color);
+		}
 	}
 
 	&_cancelled {
@@ -326,6 +417,14 @@
 
 		&_color_red {
 			background: var(--accent-red-color);
+		}
+
+		&_color_yellow {
+			background: var(--accent-yellow-color);
+		}
+
+		&_color_purple {
+			background: var(--accent-purple-color);
 		}
 	}
 
@@ -408,38 +507,39 @@
 	}
 
 	&__point {
-		width: 16px;
-		height: 16px;
+		width: 12px;
+		height: 12px;
 		box-sizing: border-box;
 		border-radius: 50%;
-		border: 3px solid var(--main-blue-color);
-		background: transparent;
+		border: none;
+		background: var(--main-blue-color);
 		position: relative;
 		z-index: 1;
 		flex-shrink: 0;
+		margin-top: 2px;
 
 		&_color_blue {
-			border-color: var(--main-blue-color);
+			background: var(--main-blue-color);
 		}
 
 		&_color_yellow {
-			border-color: var(--accent-yellow-color);
+			background: var(--accent-yellow-color);
 		}
 
 		&_color_green {
-			border-color: var(--accent-green-color);
+			background: var(--accent-green-color);
 		}
 
 		&_color_grey {
-			border-color: var(--main-grey-color);
+			background: var(--main-grey-color);
 		}
 
 		&_color_red {
-			border-color: var(--accent-red-color);
+			background: var(--accent-red-color);
 		}
 
 		&_color_purple {
-			border-color: var(--accent-purple-color);
+			background: var(--accent-purple-color);
 		}
 	}
 }
@@ -458,7 +558,15 @@
 	&__link {
 		display: flex;
 		flex-direction: column;
+		align-items: flex-start;
 		gap: 4px;
+		width: 100%;
+
+		a {
+			width: auto;
+			max-width: 100%;
+			text-align: left;
+		}
 	}
 
 	&__label {
@@ -466,6 +574,29 @@
 		font-size: 14px;
 		line-height: 18px;
 		font-weight: 500;
+	}
+
+	&__anchorLink {
+		margin: 0;
+		padding: 0;
+		border: none;
+		background: none;
+		font: inherit;
+		font-size: 14px;
+		line-height: 18px;
+		color: var(--main-blue-color);
+		text-decoration: underline;
+		text-align: left;
+		cursor: pointer;
+
+		&:disabled {
+			opacity: 0.6;
+			cursor: wait;
+		}
+
+		&:hover:not(:disabled) {
+			opacity: 0.7;
+		}
 	}
 }
 

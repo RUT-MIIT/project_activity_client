@@ -1,7 +1,18 @@
 import type {
 	IWorkflowEventListItem,
 	IWorkflowEventListItemDto,
+	IWorkflowEventType,
+	IWorkflowEventTypeDto,
 } from './types';
+
+export const mapWorkflowEventTypeDto = (
+	dto: IWorkflowEventTypeDto
+): IWorkflowEventType => ({
+	id: dto.id,
+	code: dto.code,
+	title: dto.title,
+	description: dto.description?.trim() ?? '',
+});
 
 export const mapWorkflowEventListItemDto = (
 	dto: IWorkflowEventListItemDto

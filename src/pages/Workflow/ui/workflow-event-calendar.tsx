@@ -8,7 +8,9 @@ import {
 	formatDayTitle,
 	formatMonthTitle,
 	getEventTypeColor,
+	getEventTypeText,
 	getMonthCells,
+	TEAM_CALENDAR_LEGEND_TYPES,
 	toDateKey,
 } from '../lib/events';
 
@@ -117,6 +119,21 @@ export const WorkflowEventCalendar: FC<IWorkflowEventCalendarProps> = ({
 						);
 					})}
 				</div>
+				<ul className={styles.legend}>
+					{TEAM_CALENDAR_LEGEND_TYPES.map((type) => (
+						<li className={styles.legend__item} key={type}>
+							<span
+								className={`${styles.day__dot} ${
+									styles[`day__dot_color_${getEventTypeColor(type)}`]
+								}`}
+								aria-hidden
+							/>
+							<span className={styles.legend__label}>
+								{getEventTypeText(type)}
+							</span>
+						</li>
+					))}
+				</ul>
 			</div>
 
 			<div className={styles.daypanel}>

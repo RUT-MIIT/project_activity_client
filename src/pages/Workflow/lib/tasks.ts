@@ -203,9 +203,8 @@ export const getTaskBoardStats = (tasks: IWorkflowTask[]) => {
 	return {
 		total: active.length,
 		done: active.filter((task) => task.status === 'done').length,
-		inProgress: active.filter(
-			(task) => task.status === 'in_progress' || task.status === 'on_review'
-		).length,
+		inProgress: active.filter((task) => task.status === 'in_progress').length,
+		onReview: active.filter((task) => task.status === 'on_review').length,
 		planned: active.filter((task) => task.status === 'planned').length,
 	};
 };

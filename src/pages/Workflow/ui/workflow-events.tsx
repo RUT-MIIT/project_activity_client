@@ -1,12 +1,18 @@
 import type { FC } from 'react';
 import type { TEventsView } from '../types/events';
-import type { IWorkflowEvent } from '../types/events';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from '../../../store/store';
+import {
+	getTeamSemesterEventsListAction,
+	getWorkflowEventDetailAction,
+} from '../../../store/workflow-events/actions';
 
 import { Card } from '../../../shared/components/Card/ui';
 import { Modal } from '../../../shared/components/Modal/ui/modal';
+import { Notice } from '../../../shared/components/Notice/ui/notice';
+import { Preloader } from '../../../shared/components/Preloader/ui/preloader';
 import { ViewSwitcher } from '../../../shared/components/ViewSwitcher/ui/view-switcher';
 
 import {
@@ -25,9 +31,6 @@ import styles from '../styles/events.module.scss';
 
 const STORAGE_KEY = 'workflowEventsView';
 
-/** Пока нет GET .../team-semesters/{id}/events/ — без демо-данных */
-const teamEvents: IWorkflowEvent[] = [];
-
 const getStoredView = (): TEventsView => {
 	const saved = localStorage.getItem(STORAGE_KEY);
 
@@ -39,7 +42,21 @@ const getStoredView = (): TEventsView => {
 };
 
 export const WorkflowEvents: FC = () => {
+	const dispatch = useDispatch();
 	const navigate = useNavigate();
+	const teamSemesterId = useSelector((state) => state.workflow.teamSemesterId);
+	const {
+		teamCalendarEvents,
+		isLoadingTeamCalendar,
+		teamCalendarLoaded,
+		teamCalendarError,
+		teamCalendarSemesterId,
+		eventDetail,
+		eventDetailId,
+		isLoadingEventDetail,
+		eventDetailError,
+	} = useSelector((state) => state.workflowEvents);
+
 	const now = new Date();
 	const [view, setView] = useState<TEventsView>(getStoredView);
 	const [selectedDate, setSelectedDate] = useState(() => toDateKey(now));
@@ -49,9 +66,42 @@ export const WorkflowEvents: FC = () => {
 	});
 	const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
 
-	const eventsByDay = useMemo(() => groupEventsByDay(teamEvents), []);
-	const selectedEvent =
+	const teamEvents = useMemo(() => {
+		if (teamSemesterId !== teamCalendarSemesterId) {
+			return [];
+		}
+
+		return teamCalendarEvents;
+	}, [teamCalendarEvents, teamCalendarSemesterId, teamSemesterId]);
+
+	useEffect(() => {
+		if (!teamSemesterId) {
+			return;
+		}
+
+		void dispatch(getTeamSemesterEventsListAction({ teamSemesterId }));
+	}, [dispatch, teamSemesterId]);
+
+	const eventsByDay = useMemo(() => groupEventsByDay(teamEvents), [teamEvents]);
+	const selectedListEvent =
 		teamEvents.find((event) => event.id === selectedEventId) || null;
+	const selectedEvent =
+		selectedEventId && eventDetailId === selectedEventId
+			? eventDetail
+			: selectedListEvent;
+
+	useEffect(() => {
+		if (!selectedEventId) {
+			return;
+		}
+
+		void dispatch(getWorkflowEventDetailAction(selectedEventId));
+	}, [dispatch, selectedEventId]);
+
+	const isInitialLoading =
+		Boolean(teamSemesterId) &&
+		isLoadingTeamCalendar &&
+		(!teamCalendarLoaded || teamSemesterId !== teamCalendarSemesterId);
 
 	const handleSelectDate = (key: string) => {
 		const date = parseDateKey(key);
@@ -100,34 +150,54 @@ export const WorkflowEvents: FC = () => {
 					/>
 				</div>
 
-				{view === 'calendar' && (
-					<WorkflowEventCalendar
-						year={cursor.year}
-						month={cursor.month}
-						selectedDate={selectedDate}
-						eventsByDay={eventsByDay}
-						onSelectDate={handleSelectDate}
-						onOpenEvent={(event) => setSelectedEventId(event.id)}
-						onPrevMonth={handlePrevMonth}
-						onNextMonth={handleNextMonth}
-						onToday={handleToday}
-					/>
+				{teamCalendarError && (
+					<Notice type='error' title='Мероприятия' text={teamCalendarError} />
 				)}
 
-				{view === 'timeline' && (
-					<WorkflowEventTimeline
-						events={teamEvents}
-						selectedDate={selectedDate}
-						onOpenEvent={(event) => setSelectedEventId(event.id)}
-					/>
+				{isInitialLoading ? (
+					<div className={styles.loader}>
+						<Preloader />
+					</div>
+				) : (
+					<>
+						{view === 'calendar' && (
+							<WorkflowEventCalendar
+								year={cursor.year}
+								month={cursor.month}
+								selectedDate={selectedDate}
+								eventsByDay={eventsByDay}
+								onSelectDate={handleSelectDate}
+								onOpenEvent={(event) => setSelectedEventId(event.id)}
+								onPrevMonth={handlePrevMonth}
+								onNextMonth={handleNextMonth}
+								onToday={handleToday}
+							/>
+						)}
+
+						{view === 'timeline' && (
+							<WorkflowEventTimeline
+								events={teamEvents}
+								selectedDate={selectedDate}
+								onOpenEvent={(event) => setSelectedEventId(event.id)}
+							/>
+						)}
+					</>
 				)}
 			</Card>
 
 			<Modal
-				isOpen={Boolean(selectedEvent)}
+				isOpen={Boolean(selectedEventId)}
 				onClose={() => setSelectedEventId(null)}
-				title={selectedEvent?.title}
+				title={selectedEvent?.title || selectedListEvent?.title}
 				description='Карточка мероприятия'>
+				{eventDetailError && (
+					<Notice type='error' title='Карточка мероприятия' text={eventDetailError} />
+				)}
+				{isLoadingEventDetail && !eventDetail && (
+					<div className={styles.loader}>
+						<Preloader />
+					</div>
+				)}
 				{selectedEvent && (
 					<WorkflowEventDetail
 						event={selectedEvent}

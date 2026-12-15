@@ -1,5 +1,7 @@
+import type { IWorkflowEvent } from '../../Workflow/types/events';
 import type { IWorkflowEventListItem } from '../../../store/workflow-events/types';
 
+import { mapEventTypeCode } from '../../Workflow/lib/map-team-workflow-event';
 import {
 	formatDate,
 	formatTime,
@@ -27,6 +29,34 @@ export const formatWorkflowEventListSchedule = (
 	}
 
 	return 'Дата не указана';
+};
+
+export const mapWorkflowEventListItemToWorkflowEvent = (
+	event: IWorkflowEventListItem
+): IWorkflowEvent => {
+	let startAt = new Date().toISOString();
+	let endAt: string | undefined;
+
+	if (event.dateType === 'datetime' && event.startsAt) {
+		startAt = event.startsAt;
+	} else if (event.startDate) {
+		startAt = `${event.startDate}T00:00:00`;
+
+		if (event.endDate) {
+			endAt = `${event.endDate}T23:59:59`;
+		}
+	}
+
+	return {
+		id: event.id,
+		type: mapEventTypeCode(event.eventType.code),
+		title: event.title,
+		startAt,
+		endAt,
+		status: event.status === 'cancelled' ? 'cancelled' : undefined,
+		eventTypeTitle: event.eventType.title,
+		apiStatus: event.status,
+	};
 };
 
 export const getWorkflowEventListStatusLabel = (
